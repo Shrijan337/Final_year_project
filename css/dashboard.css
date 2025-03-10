@@ -1,0 +1,154 @@
+/* Stats Grid Styles */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    color: #636e72;
+    margin-bottom: 10px;
+}
+
+.stat-number {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.trend {
+    font-size: 12px;
+}
+
+.trend.up {
+    color: #095d4c;
+}
+
+.trend.down {
+    color: #d63031;
+}
+
+/* Ticket List Styles */
+.ticket-list {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.ticket-list h2 {
+    margin-bottom: 20px;
+}
+
+.ticket-table {
+    width: 100%;
+}
+
+.ticket-headers {
+    display: grid;
+    grid-template-columns: 80px 2fr 1fr 100px 100px 150px;
+    padding: 15px;
+    background-color: #f5f6fa;
+    border-radius: 8px;
+    font-weight: bold;
+    color: #636e72;
+}
+
+.ticket-row {
+    display: grid;
+    grid-template-columns: 80px 2fr 1fr 100px 100px 150px;
+    padding: 15px;
+    border-bottom: 1px solid #dfe6e9;
+    align-items: center;
+}
+
+.ticket-row:hover {
+    background-color: #f5f6fa;
+}
+
+.status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.status.open {
+    background-color: #dff9fb;
+    color: #22a6b3;
+}
+
+.status.pending {
+    background-color: #ffeaa7;
+    color: #fdcb6e;
+}
+
+.status.resolved {
+    background-color: #55efc4;
+    color: #00b894;
+}
+
+.priority {
+    padding: 5px 10px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.priority.high {
+    background-color: #ffebee;
+    color: #d63031;
+}
+
+.priority.medium {
+    background-color: #fff3e0;
+    color: #f39c12;
+}
+
+.priority.low {
+    background-color: #e8f5e9;
+    color: #27ae60;
+}
+
+.dashboard-charts {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.chart-card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    height: 480px;
+}
+
+.chart-card h3 {
+    margin-bottom: 15px;
+    color: #2d3436;
+}
+
+#ticket-container.loading {
+    position: relative;
+    min-height: 100px;
+}
+
+#ticket-container.loading::after {
+    content: "Loading...";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #636e72;
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helpdesk System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>Helpdesk</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li data-section="dashboard" class="active"><a href="dashboard.html"><i class="icon">📊</i>Dashboard</a></li>
+                    <li data-section="tickets"><a href="ticket.html"><i class="icon">🎫</i>Tickets</a></li>
+                    <li data-section="faq"><a href="faq.html"><i class="icon">❓</i>FAQ Portal</a></li>
+                    <li data-section="agents"><a href="agent.html"><i class="icon">👨‍💼</i>Agent Chat</a></li>
+                    <li data-section="settings"><a href="#settings"><i class="icon">⚙️</i>Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+         <!-- Main Content -->
+         <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="search-bar">
+                    <input type="text" placeholder="Search tickets...">
+                    <button class="search-btn">🔍</button>
+                </div>
+                <div class="user-profile">
+                    <span class="notifications">🔔</span>
+                    <div class="profile">
+                        <img src="img/836.jpg" alt="Profile" class="profile-img">
+                        <span class="profile-name">First user</span>
+                    </div>
+                </div>
+            </header>
+
+        <!-- Dashboard Content -->
+        <div id="dashboard-section" class="section active">
+            <div class="dashboard">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Open Tickets</h3>
+                        <p class="stat-number">24</p>
+                        <span class="trend up">↑ 12%</span>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Resolved Today</h3>
+                        <p class="stat-number">18</p>
+                        <span class="trend down">↓ 5%</span>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Average Response</h3>
+                        <p class="stat-number">2.4h</p>
+                        <span class="trend up">↑ 8%</span>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Customer Satisfaction</h3>
+                        <p class="stat-number">94%</p>
+                        <span class="trend up">↑ 3%</span>
+                    </div>
+                </div>
+                <div class="dashboard-charts">
+                    <div class="chart-card">
+                        <h3>Ticket Status Distribution</h3>
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Response Time Trends</h3>
+                        <canvas id="responseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ticket List -->
+        <div class="ticket-list">
+            <h2>Recent Tickets</h2>
+            <div class="ticket-table">
+                <div class="ticket-headers">
+                    <span>ID</span>
+                    <span>Subject</span>
+                    <span>Customer</span>
+                    <span>Status</span>
+                    <span>Priority</span>
+                    <span>Created</span>
+                </div>
+                <div id="ticket-container">
+                    <!-- Tickets will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</main>

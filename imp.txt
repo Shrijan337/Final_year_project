@@ -1,0 +1,5 @@
+http://localhost:8000/api/faq/?format=api&q=password
+
+http://localhost:8000/admin
+
+agent pw = @gent123

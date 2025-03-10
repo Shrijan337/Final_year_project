@@ -1,0 +1,28 @@
+<div class="section" id="reports-section">
+    <div class="reports-header">
+      <h2>Reports</h2>
+      <div class="report-controls">
+        <select id="report-period">
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+        <button class="export-btn">Export CSV</button>
+      </div>
+    </div>
+    
+    <div class="report-grid">
+      <div class="report-card">
+        <h3>Tickets by Status</h3>
+        <canvas id="statusReportChart"></canvas>
+      </div>
+      <div class="report-card">
+        <h3>Response Time Trends</h3>
+        <canvas id="responseReportChart"></canvas>
+      </div>
+      <div class="report-card">
+        <h3>Agent Performance</h3>
+        <canvas id="performanceChart"></canvas>
+      </div>
+    </div>
+  </div>

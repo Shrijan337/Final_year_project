@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helpdesk System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/faqq.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>Helpdesk</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li data-section="dashboard"><a href="dashboard.html"><i class="icon">📊</i>Dashboard</a></li>
+                    <li data-section="tickets"><a href="ticket.html"><i class="icon">🎫</i>Tickets</a></li>
+                    <li data-section="faq" class="active"><a href="faq.html"><i class="icon">❓</i>FAQ Portal</a></li>
+                    <li data-section="agents"><a href="agent.html"><i class="icon">👨‍💼</i>Agent Chat</a></li>
+                    <li data-section="settings"><a href="#settings"><i class="icon">⚙️</i>Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <div id="faq-section" class="section">
+            <div class="faq-container">
+                <div class="faq-chat">
+                    <div class="chat-messages" id="chat-messages">
+                        <!-- Welcome message -->
+                        <div class="message system">
+                            Welcome to the FAQ Portal! How can I help you today?
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="user-input" placeholder="Type your question here...">
+                        <button id="send-button">Send</button>
+                    </div>
+                </div>
+                <div class="faq-suggestions">
+                    <h3>Common Questions</h3>
+                    <div class="suggestion-list">
+                        <button class="suggestion-btn">How do I create a new ticket?</button>
+                        <button class="suggestion-btn">What are the priority levels?</button>
+                        <button class="suggestion-btn">How do I change my password?</button>
+                        <button class="suggestion-btn">What is the SLA for responses?</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/faq.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helpdesk System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ticket.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>Helpdesk</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li data-section="dashboard"><a href="dashboard.html"><i class="icon">📊</i>Dashboard</a></li>
+                    <li data-section="tickets" class="active"><a href="tickets.html"><i class="icon">🎫</i>Tickets</a></li>
+                    <li data-section="faq"><a href="faq.html"><i class="icon">❓</i>FAQ Portal</a></li>
+                    <li data-section="agents"><a href="agent.html"><i class="icon">👨‍💼</i>Agent Chat</a></li>
+                    <li data-section="settings"><a href="#settings"><i class="icon">⚙️</i>Settings</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="search-bar">
+                    <input type="text" placeholder="Search tickets...">
+                    <button class="search-btn">🔍</button>
+                </div>
+                <div class="user-profile">
+                    <button class="new-ticket-btn" id="new-ticket-btn">+ New Ticket</button>
+                    <span class="notifications">🔔</span>
+                    <div class="profile">
+                        <img src="img/836.jpg" alt="Profile" class="profile-img">
+                        <span class="profile-name">First user</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tickets Content -->
+            <div class="tickets-content">
+                <h2>All Tickets</h2>
+                <div class="tickets-filters">
+                    <select id="status-filter">
+                        <option value="">All Status</option>
+                        <option value="open">Open</option>
+                        <option value="pending">Pending</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                    <select id="priority-filter">
+                        <option value="">All Priority</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                
+                <div class="ticket-list">
+                    <div class="ticket-table">
+                        <div class="ticket-headers">
+                            <span>ID</span>
+                            <span>Subject</span>
+                            <span>Customer</span>
+                            <span>Status</span>
+                            <span>Priority</span>
+                            <span>Created</span>
+                            <span>Actions</span>
+                        </div>
+                        <div id="ticket-container">
+                            <!-- Tickets will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div id="ticket-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Create New Ticket</h2>
+            <form id="ticketForm">
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="priority">Priority</label>
+                    <select id="priority" name="priority" required>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status" required>
+                        <option value="open">Open</option>
+                        <option value="pending">Pending</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                </div>
+                <button type="submit" class="submit-btn">Submit Ticket</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/ticket.js"></script>
+</body>
+</html>

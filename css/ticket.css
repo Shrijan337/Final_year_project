@@ -1,0 +1,261 @@
+/* Form Styles */
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #dfe6e9;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.form-group textarea {
+    height: 100px;
+    resize: vertical;
+}
+
+.submit-btn {
+    background-color: #6c5ce7;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.submit-btn:hover {
+    background-color: #5b4bc4;
+}
+
+/* New Ticket Button */
+.new-ticket-btn {
+    background-color: #6c5ce7;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 20px;
+}
+
+.new-ticket-btn:hover {
+    background-color: #5b4bc4;
+}
+
+* Update ticket grid template */
+.ticket-headers,
+.ticket-row {
+    grid-template-columns: 80px 2fr 1fr 100px 100px 150px 100px;
+}
+
+/* Section Handling */
+.section {
+    display: none;
+    padding: 20px;
+}
+
+.section.active {
+    display: block;
+}
+
+/* Tickets Section */
+.tickets-filters {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.tickets-filters select {
+    padding: 8px;
+    border: 1px solid #dfe6e9;
+    border-radius: 4px;
+}
+
+/* Ticket List Styles */
+.ticket-list {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.ticket-list h2 {
+    margin-bottom: 20px;
+}
+
+.ticket-table {
+    width: 100%;
+}
+
+.ticket-headers {
+    display: grid;
+    grid-template-columns: 80px 2fr 1fr 100px 100px 150px 80px;
+    padding: 15px;
+    background-color: #f5f6fa;
+    border-radius: 8px;
+    font-weight: bold;
+    color: #636e72;
+}
+
+.ticket-row {
+    display: grid;
+    grid-template-columns: 80px 2fr 1fr 100px 100px 150px 80px;
+    padding: 15px;
+    border-bottom: 1px solid #dfe6e9;
+    align-items: center;
+}
+
+.ticket-row:hover {
+    background-color: #f5f6fa;
+}
+
+.status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.status.open {
+    background-color: #dff9fb;
+    color: #22a6b3;
+}
+
+.status.pending {
+    background-color: #ffeaa7;
+    color: #fdcb6e;
+}
+
+.status.resolved {
+    background-color: #55efc4;
+    color: #00b894;
+}
+
+.priority {
+    padding: 5px 10px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.priority.high {
+    background-color: #ffebee;
+    color: #d63031;
+}
+
+.priority.medium {
+    background-color: #fff3e0;
+    color: #f39c12;
+}
+
+.priority.low {
+    background-color: #e8f5e9;
+    color: #27ae60;
+}
+
+/* Modal Styles */
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 10% auto;
+    padding: 20px;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 8px;
+    position: relative;
+}
+
+.close {
+    position: absolute;
+    right: 20px;
+    top: 10px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #666;
+}
+
+.close:hover {
+    color: #000;
+}
+
+/* Form Styles */
+#ticketForm .form-group {
+    margin-bottom: 15px;
+}
+
+#ticketForm label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+#ticketForm input,
+#ticketForm textarea,
+#ticketForm select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+#ticketForm textarea {
+    height: 100px;
+    resize: vertical;
+}
+
+.submit-btn {
+    background-color: #6c5ce7;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.submit-btn:hover {
+    background-color: #5b4bc4;
+}
+
+.ticket-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.edit-btn, .delete-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    font-size: 16px;
+}
+
+.edit-btn:hover {
+    color: #6c5ce7;
+}
+
+.delete-btn:hover {
+    color: #e74c3c;
+}
