@@ -37,6 +37,10 @@ CORS_ALLOW_CREDENTIALS = True
 # Application definition
 
 INSTALLED_APPS = [
+    'channels',
+    'daphne',
+    'helpdesk',
+
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -50,7 +54,6 @@ INSTALLED_APPS = [
 
     'corsheaders',
     'rest_framework',
-    'channels',
 ]
 
 ASGI_APPLICATION = 'helpdesk.asgi.application'
