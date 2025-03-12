@@ -48,12 +48,12 @@
                     <div class="chat-header">
                         <div class="agent-info">
                             <div class="agent-avatar">
-                                <img src="img/836.jpg" alt="Agent Avatar">
-                                <span class="status-indicator"></span>
+                                <img src="img/836.jpg" id="active-agent-avatar" alt="Agent Avatar">
+                                <span class="status-indicator" id="active-agent-status"></span>
                             </div>
                             <div class="agent-details">
-                                <h3 class="agent-name">Select an Agent</h3>
-                                <span class="agent-status">No active chat</span>
+                                <h3 class="agent-name" id="active-agent-name">Select an Agent</h3>
+                                <span class="agent-status" id="active-agent-status-text">No active chat</span>
                             </div>
                         </div>
                         <button class="end-chat-btn" id="end-chat-btn" disabled>End Chat</button>
@@ -66,8 +66,8 @@
                     </div>
         
                     <div class="chat-input-area">
-                        <textarea id="agent-chat-input" placeholder="Type your message..." enable></textarea>
-                        <button id="agent-chat-send" enable>Send</button>
+                        <textarea id="agent-chat-input" placeholder="Type your message..." disabled></textarea>
+                        <button id="agent-chat-send" disabled>Send</button>
                     </div>
                 </div>
             </div>

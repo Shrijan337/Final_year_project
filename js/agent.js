@@ -29,30 +29,66 @@ class ChatManager {
   }
 
   renderAgents(agents) {
-      const container = document.getElementById('agents-list');
-      container.innerHTML = agents.map(agent => `
-          <div class="agent-card ${agent.status}" data-agent-id="${agent.id}">
-              <div class="agent-avatar">
-                  <img src="${agent.avatar}" alt="${agent.name}">
-                  <span class="status-indicator"></span>
-              </div>
-              <div class="agent-info">
-                  <h3 class="agent-name">${agent.name}</h3>
-                  <span class="agent-department">${agent.department}</span>
-              </div>
-          </div>
-      `).join('');
+    const departmentMap = {
+        'technical': 'Technical Support',
+        'billing': 'Billing Support',
+        'general': 'General Support'
+    };
+    const container = document.getElementById('agents-list');
+    container.innerHTML = agents.map(agent => `
+        <div class="agent-card ${agent.status}" data-agent-id="${agent.id}">
+            <div class="agent-avatar">
+                <img src="${agent.avatar || 'img/default-avatar.png'}" alt="${agent.name}">
+                <span class="status-indicator"></span>
+            </div>
+            <div class="agent-info">
+                <h3 class="agent-name">${agent.name}</h3>
+                <span class="agent-department">${departmentMap[agent.department]}</span>
+            </div>
+        </div>
+    `).join('');
   }
 
   bindAgentClicks() {
-      document.querySelectorAll('.agent-card').forEach(card => {
-          card.addEventListener('click', () => {
-              document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('active'));
-              card.classList.add('active');
-              this.startChat(card.dataset.agentId);
-          });
-      });
+    document.querySelectorAll('.agent-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            document.querySelectorAll('.agent-card').forEach(c => 
+                c.classList.remove('active')
+            );            
+            card.classList.add('active');
+            
+            // Update chat header
+            const agentName = card.querySelector('.agent-name').textContent;
+            const agentStatus = card.classList.contains('online') ? 'Online' : 
+                              card.classList.contains('busy') ? 'Busy' : 'Away';
+            document.querySelector('.agent-name').textContent = agentName;
+            document.querySelector('.agent-status').textContent = agentStatus;
+            
+            this.startChat(card.dataset.agentId);
+        });
+    });
   }
+
+  async loadAgents() {
+    const department = document.getElementById('department-filter').value;
+    try {
+        const response = await fetch(`http://localhost:8000/api/agents/?department=${department}`);
+        if (!response.ok) throw new Error('Failed to fetch');
+        const agents = await response.json();
+        this.renderAgents(agents);
+        this.bindAgentClicks();
+        
+        // Show/hide no agents message
+        const noAgentsMsg = document.createElement('div');
+        noAgentsMsg.className = 'welcome-message';
+        noAgentsMsg.textContent = 'No agents available in this department';
+        document.getElementById('agents-list').prepend(
+            agents.length === 0 ? noAgentsMsg : null
+        );
+    } catch (error) {
+        console.error('Error loading agents:', error);
+    }
+}
 
   startChat(agentId) {
       this.currentAgent = agentId;
@@ -113,9 +149,9 @@ class ChatManager {
   }
 
   toggleChatInterface(active) {
-      document.getElementById('agent-chat-input').enable = !active;
-      document.getElementById('agent-chat-send').enable = !active;
-      document.getElementById('end-chat-btn').enable = !active;
+      document.getElementById('agent-chat-input').disabled = !active;
+      document.getElementById('agent-chat-send').disabled = !active;
+      document.getElementById('end-chat-btn').disabled = !active;
   }
 }
 

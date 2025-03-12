@@ -185,3 +185,21 @@
     background: #ddd;
     cursor: not-allowed;
 }
+
+.message {
+    padding: 8px 12px;
+    margin: 8px 0;
+    border-radius: 12px;
+    max-width: 70%;
+}
+
+.message.user {
+    background: #1976d2;
+    color: white;
+    margin-left: auto;
+}
+
+.message.agent {
+    background: #e3f2fd;
+    margin-right: auto;
+}
