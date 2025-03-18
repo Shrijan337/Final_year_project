@@ -17,9 +17,9 @@ class Ticket(models.Model):
 
     subject = models.CharField(max_length=255)
     description = models.TextField()
+    customer = models.CharField(max_length=100) 
     priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='open')
-    customer = models.CharField(max_length=255)
     assigned_agent = models.CharField(max_length=255, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     closed = models.DateTimeField(null=True, blank=True)

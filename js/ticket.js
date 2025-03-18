@@ -86,6 +86,7 @@ class TicketManager {
         this.searchInput = document.querySelector('.search-bar input');
         this.detailsModal = document.getElementById('ticket-details-modal');
         this.detailsCloseBtn = this.detailsModal.querySelector('.close');
+        this.searchBtn = document.querySelector('.search-btn');
         
         this.currentTicketId = null;
         this.initEventListeners();
@@ -128,7 +129,13 @@ class TicketManager {
 
         this.statusFilter.addEventListener('change', () => this.loadTickets());
         this.priorityFilter.addEventListener('change', () => this.loadTickets());
-        this.searchInput.addEventListener('input', () => this.loadTickets());
+        this.searchBtn.addEventListener('click', () => this.loadTickets());
+        this.searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.loadTickets();
+            }
+        });
+
     }
 
      // Add these methods
@@ -194,7 +201,7 @@ class TicketManager {
             const params = new URLSearchParams({
                 status: this.statusFilter.value,
                 priority: this.priorityFilter.value,
-                ticketId: this.searchInput.value
+                search: this.searchInput.value 
             });
     
             const response = await fetch(`http://localhost:8000/api/tickets/?${params}`, {
@@ -230,13 +237,10 @@ class TicketManager {
         `).join('');
     }
 
-    
-
     async handleSubmit(e) {
         e.preventDefault();
         const formData = new FormData(this.ticketForm);
         const ticketData = Object.fromEntries(formData);
-        ticketData.customer = "John Doe";
     
         try {
             const url = this.currentTicketId 
@@ -258,10 +262,31 @@ class TicketManager {
             if (response.ok) {
                 this.closeModal();
                 this.loadTickets();
+                if (method === 'POST') {
+                    this.showPopup('Ticket created successfully! 🎉');
+                }
             }
         } catch (error) {
             console.error('Error submitting ticket:', error);
         }
+    }
+
+    showPopup(message) {
+        const popup = document.createElement('div');
+        popup.className = 'popup-notification';
+        popup.textContent = message;
+        document.body.appendChild(popup);
+
+        // Trigger reflow to enable transition
+        void popup.offsetHeight;
+
+        popup.classList.add('show');
+
+        // Remove after animation
+        setTimeout(() => {
+            popup.classList.remove('show');
+            popup.addEventListener('transitionend', () => popup.remove());
+        }, 3000);
     }
 
     async deleteTicket(ticketId) {
@@ -294,6 +319,7 @@ class TicketManager {
             document.getElementById('priority').value = ticket.priority;
             document.getElementById('status').value = ticket.status;
             document.getElementById('assigned_agent').value = ticket.assigned_agent;
+            document.getElementById('customer').value = ticket.customer;
     
             this.currentTicketId = ticketId;
             this.openModal();

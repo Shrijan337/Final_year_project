@@ -178,7 +178,7 @@
 
 .modal-content {
     background-color: #fff;
-    margin: 10% auto;
+    margin: 40px auto;
     padding: 20px;
     width: 90%;
     max-width: 600px;
@@ -307,12 +307,53 @@
     color: #6c757d;
 }
 
-/* Add loading animation */
-@keyframes spin {
-    to { transform: rotate(360deg); }
+/* Add to ticket.css */
+.popup-notification {
+    position: fixed;
+    top: 90px;
+    right: -300px;
+    padding: 15px 25px;
+    background-color: #6c5ce7;
+    color: white;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    transition: right 0.5s ease-out;
+    z-index: 1001;
 }
 
-.loading-spinner {
-    animation: spin 1s linear infinite;
-    font-size: 24px;
+.popup-notification.show {
+    right: 20px;
+}
+
+.search-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.search-bar input {
+    padding: 8px 12px;
+    border: 1px solid #dfe6e9;
+    border-radius: 20px;
+    width: 250px;
+    transition: all 0.3s ease;
+}
+
+.search-bar input:focus {
+    outline: none;
+    border-color: #6c5ce7;
+    box-shadow: 0 0 0 2px rgba(108, 92, 231, 0.1);
+}
+
+.search-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 6px;
+    transition: transform 0.2s ease;
+}
+
+.search-btn:hover {
+    transform: scale(1.1);
 }
