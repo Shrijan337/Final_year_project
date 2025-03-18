@@ -43,8 +43,7 @@
     font-weight: 600;
 }
 
-.login-card input[type="text"],
-.login-card input[type="password"] {
+.login-card input {
     width: 100%;
     padding: 12px;
     border: 1px solid #dfe6e9;
@@ -96,4 +95,53 @@
     margin-top: 15px;
     text-align: center;
     display: none;
+}
+
+/* Add to login.css */
+.login-link {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.login-link a {
+    color: #6c5ce7;
+    text-decoration: none;
+}
+
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+/* Add these styles to login.css */
+.login-card select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dfe6e9;
+    border-radius: 4px;
+    font-size: 14px;
+    background-color: white;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+.login-card select:focus {
+    outline: none;
+    border-color: #6c5ce7;
+    box-shadow: 0 0 0 2px rgba(108, 92, 231, 0.1);
+}
+
+.form-control {
+    position: relative;
+}
+
+.form-control::after {
+    content: "▼";
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #636e72;
+    font-size: 12px;
 }

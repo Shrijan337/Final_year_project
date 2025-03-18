@@ -24,4 +24,5 @@ urlpatterns = [
     path('', include('tickets.urls')),
     path('api/faq/', include('faq.urls')),
     path('api/', include('chat.urls')),
+    path('', include('accounts.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

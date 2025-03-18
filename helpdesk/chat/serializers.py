@@ -13,4 +13,4 @@ class AgentSerializer(ModelSerializer):
         fields = ['id','name','department','department_display','user','avatar']
 
     def get_name(self, instance):
-        return instance.user.get_full_name()
+        return f"{instance.user}"

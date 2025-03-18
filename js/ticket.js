@@ -1,3 +1,79 @@
+// Add this at the beginning of ticket.js
+document.addEventListener('DOMContentLoaded', function() {
+    const profileName = document.getElementById('profileDropdown');
+    const accessToken = localStorage.getItem('access_token');
+
+    if (!accessToken) {
+        window.location.href = 'login.html';
+        return;
+    }
+
+    try {
+        // Decode JWT token
+        const payload = JSON.parse(atob(accessToken.split('.')[1]));
+        const username = payload.username;
+        profileName.textContent = username;
+    } catch (error) {
+        console.error('Error decoding token:', error);
+        window.location.href = 'login.html';
+    }
+});
+
+// Add this to handle logout
+document.getElementById('logoutLink').addEventListener('click', function(e) {
+    e.preventDefault();
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    window.location.href = 'login.html';
+});
+
+// Profile dropdown functionality
+document.getElementById('profileDropdown').addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('userDropdown').classList.toggle('show');
+});
+
+// Close dropdown when clicking outside
+window.onclick = function(e) {
+    if (!e.target.matches('#profileDropdown')) {
+        const dropdowns = document.getElementsByClassName('dropdown-content');
+        for (let i = 0; i < dropdowns.length; i++) {
+            const openDropdown = dropdowns[i];
+            if (openDropdown.classList.contains('show')) {
+                openDropdown.classList.remove('show');
+            }
+        }
+    }
+}
+// Logout functionality (optional - can handle with Django)
+document.getElementById('logoutLink').addEventListener('click', function(e) {
+    e.preventDefault();
+    // Add any logout API calls here if using Django authentication
+    window.location.href = 'login.html';
+});
+
+let allTickets = [];
+let currentTickets = [];
+
+// Modified fetch and display function
+async function fetchAndDisplayTickets() {
+    try {
+        const response = await fetch('http://localhost:8000/api/tickets/', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            }
+        });
+        
+        allTickets = await response.json();
+        allTickets.sort((a, b) => new Date(b.created) - new Date(a.created));
+        currentTickets = [...allTickets];
+        renderTickets();
+    } catch (error) {
+        console.error('Error fetching tickets:', error);
+    }
+}
+
+
 class TicketManager {
     constructor() {
         this.modal = document.getElementById('ticket-modal');
@@ -8,9 +84,17 @@ class TicketManager {
         this.statusFilter = document.getElementById('status-filter');
         this.priorityFilter = document.getElementById('priority-filter');
         this.searchInput = document.querySelector('.search-bar input');
+        this.detailsModal = document.getElementById('ticket-details-modal');
+        this.detailsCloseBtn = this.detailsModal.querySelector('.close');
         
+        this.currentTicketId = null;
         this.initEventListeners();
         this.loadTickets();
+
+        this.detailsCloseBtn.addEventListener('click', () => this.closeDetailsModal());
+        window.addEventListener('click', (e) => {
+            if (e.target === this.detailsModal) this.closeDetailsModal();
+        });
     }
 
     initEventListeners() {
@@ -31,9 +115,51 @@ class TicketManager {
             }
         });
 
+        this.ticketContainer.addEventListener('click', (e) => {
+            if (e.target.closest('.ticket-row')) {
+                this.showTicketDetails(e.target.closest('.ticket-row').dataset.ticketId);
+            }
+        });
+        document.getElementById('closed-ticket-container').addEventListener('click', (e) => {
+            if (e.target.closest('.ticket-row')) {
+                this.showTicketDetails(e.target.closest('.ticket-row').dataset.ticketId);
+            }
+        });
+
         this.statusFilter.addEventListener('change', () => this.loadTickets());
         this.priorityFilter.addEventListener('change', () => this.loadTickets());
         this.searchInput.addEventListener('input', () => this.loadTickets());
+    }
+
+     // Add these methods
+     async showTicketDetails(ticketId) {
+        try {
+            const response = await fetch(`http://localhost:8000/api/tickets/${ticketId}/`, {
+                credentials: 'include'
+            });
+            const ticket = await response.json();
+            
+            const detailsContent = document.getElementById('ticket-details-content');
+            detailsContent.innerHTML = `
+                <p><strong>ID:</strong> #${ticket.id}</p>
+                <p><strong>Subject:</strong> ${ticket.subject}</p>
+                <p><strong>Description:</strong> ${ticket.description}</p>
+                <p><strong>Customer:</strong> ${ticket.customer}</p>
+                <p><strong>Status:</strong> <span class="status ${ticket.status}">${ticket.status}</span></p>
+                <p><strong>Priority:</strong> <span class="priority ${ticket.priority}">${ticket.priority}</span></p>
+                <p><strong>Created:</strong> ${this.formatDate(ticket.created)}</p>
+                ${ticket.assigned_agent ? `<p><strong>Assigned Agent:</strong> ${ticket.assigned_agent}</p>` : ''}
+                ${ticket.closed ? `<p><strong>Closed:</strong> ${this.formatDate(ticket.closed)}</p>` : ''}
+            `;
+            
+            this.detailsModal.style.display = 'block';
+        } catch (error) {
+            console.error('Error loading ticket details:', error);
+        }
+    }
+
+    closeDetailsModal() {
+        this.detailsModal.style.display = 'none';
     }
 
     // Modal handling methods
@@ -44,6 +170,7 @@ class TicketManager {
     closeModal() {
         this.modal.style.display = 'none';
         this.ticketForm.reset();
+        this.currentTicketId = null; // Reset editing state
     }
 
     // CSRF token handling
@@ -67,28 +194,34 @@ class TicketManager {
             const params = new URLSearchParams({
                 status: this.statusFilter.value,
                 priority: this.priorityFilter.value,
-                search: this.searchInput.value
+                ticketId: this.searchInput.value
             });
-
+    
             const response = await fetch(`http://localhost:8000/api/tickets/?${params}`, {
                 credentials: 'include'
             });
             const tickets = await response.json();
-            this.renderTickets(tickets);
+            
+            // Split tickets into open and closed
+            const openTickets = tickets.filter(t => t.status !== 'closed');
+            const closedTickets = tickets.filter(t => t.status === 'closed');
+            
+            this.renderTickets(openTickets, this.ticketContainer);
+            this.renderTickets(closedTickets, document.getElementById('closed-ticket-container'));
         } catch (error) {
             console.error('Error loading tickets:', error);
         }
     }
 
-    renderTickets(tickets) {
-        this.ticketContainer.innerHTML = tickets.map(ticket => `
+    renderTickets(tickets, container) {
+        container.innerHTML = tickets.map(ticket => `
             <div class="ticket-row" data-ticket-id="${ticket.id}">
                 <span>#${ticket.id}</span>
                 <span>${ticket.subject}</span>
                 <span>${ticket.customer}</span>
                 <span class="status ${ticket.status}">${ticket.status}</span>
                 <span class="priority ${ticket.priority}">${ticket.priority}</span>
-                <span>${new Date(ticket.created).toLocaleDateString()}</span>
+                <span>${this.formatDate(ticket.created)}</span>
                 <div class="ticket-actions">
                     <button class="edit-btn" data-id="${ticket.id}">✏️</button>
                     <button class="delete-btn" data-id="${ticket.id}">🗑️</button>
@@ -97,15 +230,23 @@ class TicketManager {
         `).join('');
     }
 
+    
+
     async handleSubmit(e) {
         e.preventDefault();
         const formData = new FormData(this.ticketForm);
         const ticketData = Object.fromEntries(formData);
-        ticketData.customer = "John Doe"; // Consider getting from Django session
-
+        ticketData.customer = "John Doe";
+    
         try {
-            const response = await fetch('http://localhost:8000/api/tickets/', {
-                method: 'POST',
+            const url = this.currentTicketId 
+                ? `http://localhost:8000/api/tickets/${this.currentTicketId}/`
+                : 'http://localhost:8000/api/tickets/';
+                
+            const method = this.currentTicketId ? 'PUT' : 'POST';
+    
+            const response = await fetch(url, {
+                method: method,
                 headers: { 
                     'Content-Type': 'application/json',
                     'X-CSRFToken': this.getCookie('csrftoken')
@@ -113,6 +254,7 @@ class TicketManager {
                 credentials: 'include',
                 body: JSON.stringify(ticketData)
             });
+    
             if (response.ok) {
                 this.closeModal();
                 this.loadTickets();
@@ -151,27 +293,23 @@ class TicketManager {
             document.getElementById('description').value = ticket.description;
             document.getElementById('priority').value = ticket.priority;
             document.getElementById('status').value = ticket.status;
-            
+            document.getElementById('assigned_agent').value = ticket.assigned_agent;
+    
+            this.currentTicketId = ticketId;
             this.openModal();
-
-            // Update form submit handler for editing
-            this.ticketForm.onsubmit = async (e) => {
-                e.preventDefault();
-                const updatedData = Object.fromEntries(new FormData(this.ticketForm));
-                await fetch(`http://localhost:8000/api/tickets/${ticketId}/`, {
-                    method: 'PUT',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': this.getCookie('csrftoken')
-                    },
-                    credentials: 'include',
-                    body: JSON.stringify(updatedData)
-                });
-                this.closeModal();
-                this.loadTickets();
-            };
         } catch (error) {
             console.error('Error editing ticket:', error);
+        }
+    }
+    // Add date formatting method
+    formatDate(dateString) {
+        if (!dateString) return 'N/A';
+        try {
+            const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        } catch (e) {
+            console.error('Invalid date format:', dateString);
+            return 'N/A';
         }
     }
 }

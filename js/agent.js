@@ -1,13 +1,15 @@
 class ChatManager {
   constructor() {
-      this.socket = null; // No longer using Socket.IO
+      this.socket = null;
       this.currentAgent = null;
       this.init();
   }
 
   init() {
-      this.initEventListeners();
-      this.loadAgents();
+    console.log('init')
+    this.initEventListeners();
+    this.loadAgents();
+    console.log('init')
   }
 
   initEventListeners() {
@@ -18,9 +20,11 @@ class ChatManager {
 
   async loadAgents() {
       const department = document.getElementById('department-filter').value;
+      console.log('department', department);
       try {
           const response = await fetch(`http://localhost:8000/api/agents/?department=${department}`);
           const agents = await response.json();
+          console.log('response agents',response, agents);
           this.renderAgents(agents);
           this.bindAgentClicks();
       } catch (error) {

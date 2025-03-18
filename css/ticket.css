@@ -259,3 +259,60 @@
 .delete-btn:hover {
     color: #e74c3c;
 }
+
+/* Add these styles for the closed tickets section */
+.closed-tickets-section {
+    margin-top: 20px;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.closed-tickets-section h2 {
+    margin-bottom: 20px;
+}
+
+/* Add these styles for the ticket details modal */
+#ticket-details-content {
+    margin-bottom: 20px;
+}
+
+#ticket-details-content p {
+    margin: 10px 0;
+}
+
+#ticket-details-content .status,
+#ticket-details-content .priority {
+    padding: 5px 10px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 12px;
+    display: inline-block;
+}
+
+
+/* Add to ticket.css */
+#closed-ticket-container .ticket-row {
+    opacity: 0.7;
+    background-color: #f8f9fa;
+}
+
+#closed-ticket-container .ticket-row:hover {
+    background-color: #e9ecef;
+}
+
+#closed-ticket-container .status.closed {
+    background-color: #e9ecef;
+    color: #6c757d;
+}
+
+/* Add loading animation */
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-spinner {
+    animation: spin 1s linear infinite;
+    font-size: 24px;
+}
