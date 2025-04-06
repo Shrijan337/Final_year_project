@@ -3,7 +3,6 @@ from django.http import JsonResponse
 from django.contrib.auth.models import User
 from django.views.decorators.csrf import csrf_exempt
 import json
-
 from chat.models import Agent
 
 def registration_page(request):

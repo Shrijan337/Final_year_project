@@ -1,3 +1,33 @@
+//For name changing
+document.addEventListener('DOMContentLoaded', function() {
+  const profileName = document.getElementById('profileDropdown');
+  const accessToken = localStorage.getItem('access_token');
+
+  if (!accessToken) {
+      window.location.href = 'login.html';
+      return;
+  }
+
+  try {
+      // Decode JWT token
+      const payload = JSON.parse(atob(accessToken.split('.')[1]));
+      const username = payload.username;
+      profileName.textContent = username;
+  } catch (error) {
+      console.error('Error decoding token:', error);
+      window.location.href = 'login.html';
+  }
+});
+
+// Add this to handle logout
+document.getElementById('logoutLink').addEventListener('click', function(e) {
+  e.preventDefault();
+  localStorage.removeItem('access_token');
+  localStorage.removeItem('refresh_token');
+  window.location.href = 'login.html';
+});
+//to here
+
 // Profile dropdown functionality
 document.getElementById('profileDropdown').addEventListener('click', function(e) {
   e.stopPropagation();
@@ -24,99 +54,61 @@ document.getElementById('logoutLink').addEventListener('click', function(e) {
   window.location.href = 'login.html';
 });
 
-class Dashboard {
-    constructor() {
-    this.initLoadingState();
-    this.initCharts();
-    this.initRealTimeUpdates();
-    this.addEventListeners();
-    }
+document.addEventListener('DOMContentLoaded', function() {
+  fetchRecentTickets();
+});
 
-    initLoadingState() {
-        const container = document.getElementById('ticket-container');
-        container.classList.add('loading');
-        
-        // Simulate API call
-        setTimeout(() => {
-            container.classList.remove('loading');
-            this.renderSampleTickets();
-        }, 1500);
-    }
-    
-    renderSampleTickets() {
-        const tickets = [
-            { id: 1, subject: "Login Issues", customer: "John Doe", status: "open", priority: "high", created: "2023-07-20" },
-            { id: 2, subject: "Payment Problem", customer: "Jane Smith", status: "pending", priority: "medium", created: "2023-07-19" }
-        ];
-        
-        const container = document.getElementById('ticket-container');
-        container.innerHTML = tickets.map(ticket => `
-            <div class="ticket-row" data-ticket-id="${ticket.id}">
-                <span>#${ticket.id}</span>
-                <span>${ticket.subject}</span>
-                <span>${ticket.customer}</span>
-                <span class="status ${ticket.status}">${ticket.status}</span>
-                <span class="priority ${ticket.priority}">${ticket.priority}</span>
-                <span>${new Date(ticket.created).toLocaleDateString()}</span>
-            </div>
-        `).join('');
-    }
-  
-    initCharts() {
-      // Ticket Status Chart
-      this.statusChart = new Chart(document.getElementById('statusChart'), {
-        type: 'doughnut',
-        data: {
-          labels: ['Open', 'Pending', 'Resolved'],
-          datasets: [{
-            data: [24, 12, 18],
-            backgroundColor: ['#22a6b3', '#fdcb6e', '#00b894']
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
+async function fetchRecentTickets() {
+  const accessToken = localStorage.getItem('access_token');
+  if (!accessToken) return;
+
+  try {
+      const response = await fetch('http://localhost:8000/api/tickets/?ordering=-created&limit=5', {
+          headers: {
+              'Authorization': `Bearer ${accessToken}`,
+              'Content-Type': 'application/json'
+          }
       });
-  
-      // Response Time Chart
-      this.responseChart = new Chart(document.getElementById('responseChart'), {
-        type: 'line',
-        data: {
-          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-          datasets: [{
-            label: 'Average Response Time (hours)',
-            data: [2.4, 1.8, 2.1, 1.9, 2.0],
-            borderColor: '#6c5ce7',
-            tension: 0.4
-          }]
-        },
-        options: { responsive: true }
-      });
-    }
-  
-    initRealTimeUpdates() {
-      this.socket = io.connect('http://localhost:3000');
-      this.socket.on('ticketUpdate', data => {
-        this.updateTicket(data);
-      });
-    }
-  
-    updateTicket(ticket) {
-      const ticketRow = document.querySelector(`[data-ticket-id="${ticket.id}"]`);
-      if (ticketRow) {
-        ticketRow.querySelector('.status').className = `status ${ticket.status}`;
-        ticketRow.querySelector('.priority').textContent = ticket.priority;
+
+      if (response.status === 401) {
+          localStorage.clear();
+          window.location.href = 'login.html';
+          return;
       }
-    }
-  
-    addEventListeners() {
-      document.querySelectorAll('.ticket-row').forEach(row => {
-        row.addEventListener('click', () => this.showTicketModal(row.dataset.ticketId));
-      });
-    }
-  
-    showTicketModal(ticketId) {
-      // Implement ticket modal display
-    }
+
+      const tickets = await response.json();
+      renderRecentTickets(tickets.slice(0, 5)); 
+  } catch (error) {
+      console.error('Error fetching recent tickets:', error);
   }
-  
-  // Initialize dashboard
-  document.addEventListener('DOMContentLoaded', () => new Dashboard());
+}
+
+function renderRecentTickets(tickets) {
+  const container = document.getElementById('ticket-container');
+  if (!container) return;
+
+  if (tickets.length === 0) {
+    container.innerHTML = '<div class="loading">No recent tickets found</div>';
+    return;
+  }
+  container.innerHTML = tickets.map(ticket => `
+      <div class="ticket-row">
+          <span>#${ticket.id}</span>
+          <span>${ticket.subject}</span>
+          <span>${ticket.customer}</span>
+          <span class="status ${ticket.status}">${ticket.status}</span>
+          <span class="priority ${ticket.priority}">${ticket.priority}</span>
+          <span>${formatDate(ticket.created)}</span>
+      </div>
+  `).join('');
+}
+
+function formatDate(dateString) {
+  if (!dateString) return 'N/A';
+  try {
+      const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+      return new Date(dateString).toLocaleDateString('en-US', options);
+  } catch (e) {
+      return 'N/A';
+  }
+}

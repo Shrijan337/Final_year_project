@@ -137,11 +137,6 @@
     color: #fdcb6e;
 }
 
-.status.resolved {
-    background-color: #55efc4;
-    color: #00b894;
-}
-
 .priority {
     padding: 5px 10px;
     border-radius: 20px;
@@ -356,4 +351,47 @@
 
 .search-btn:hover {
     transform: scale(1.1);
+}
+/* Add to ticket.css */
+.history-container {
+    background: #f8f9fa;
+    border-radius: 4px;
+    padding: 10px;
+    margin-bottom: 15px;
+    max-height: 100px;
+    overflow-y: auto;
+}
+
+.history-entry {
+    padding: 8px;
+    border-bottom: 1px solid #dee2e6;
+    font-size: 13px;
+}
+
+.history-entry:last-child {
+    border-bottom: none;
+}
+
+.history-meta {
+    color: #6c757d;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.edit-btn, .delete-btn {
+    padding: 2px 6px;
+    font-size: 12px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background-color: #f4f4f4;
+    color: white;
+}
+
+.delete-btn {
+    background-color: #f4f4f4;
+    color: white;
 }

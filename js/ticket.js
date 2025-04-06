@@ -1,3 +1,30 @@
+async function verifyToken() {
+    if (!localStorage.getItem('refresh_token')) {
+        window.location.href = 'login.html';
+        return false;
+    }
+
+    try {
+        // Refresh token if needed
+        const refreshRes = await fetch('http://localhost:8000/api/token/refresh/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh: localStorage.getItem('refresh_token') })
+        });
+        
+        if (!refreshRes.ok) throw new Error('Refresh failed');
+        
+        const { access } = await refreshRes.json();
+        localStorage.setItem('access_token', access);
+        return true;
+    } catch (error) {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        window.location.href = 'login.html';
+        return false;
+    }
+}
+
 // Add this at the beginning of ticket.js
 document.addEventListener('DOMContentLoaded', function() {
     const profileName = document.getElementById('profileDropdown');
@@ -55,14 +82,49 @@ document.getElementById('logoutLink').addEventListener('click', function(e) {
 let allTickets = [];
 let currentTickets = [];
 
+async function verifyToken() {
+    if (!localStorage.getItem('refresh_token')) {
+        window.location.href = 'login.html';
+        return false;
+    }
+
+    try {
+        // Refresh expired tokens
+        const refreshRes = await fetch('http://localhost:8000/api/token/refresh/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ refresh: localStorage.getItem('refresh_token') })
+        });
+        
+        if (!refreshRes.ok) throw new Error('Refresh failed');
+        
+        const { access } = await refreshRes.json();
+        localStorage.setItem('access_token', access);
+        return true;
+    } catch (error) {
+        localStorage.clear();
+        window.location.href = 'login.html';
+        return false;
+    }
+}
+
 // Modified fetch and display function
 async function fetchAndDisplayTickets() {
+    if (!await verifyToken()) return;
+    
     try {
         const response = await fetch('http://localhost:8000/api/tickets/', {
             headers: {
-                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                'Content-Type': 'application/json'
             }
         });
+        
+        if (response.status === 401) {
+            localStorage.clear();
+            window.location.href = 'login.html';
+            return;
+        }
         
         allTickets = await response.json();
         allTickets.sort((a, b) => new Date(b.created) - new Date(a.created));
@@ -79,7 +141,7 @@ class TicketManager {
         this.modal = document.getElementById('ticket-modal');
         this.ticketForm = document.getElementById('ticketForm');
         this.newTicketBtn = document.getElementById('new-ticket-btn');
-        this.closeBtn = document.querySelector('.close');
+        this.closeBtn = this.modal.querySelector('.close'); 
         this.ticketContainer = document.getElementById('ticket-container');
         this.statusFilter = document.getElementById('status-filter');
         this.priorityFilter = document.getElementById('priority-filter');
@@ -96,11 +158,14 @@ class TicketManager {
         window.addEventListener('click', (e) => {
             if (e.target === this.detailsModal) this.closeDetailsModal();
         });
+        this.closeBtn.addEventListener('click', () => 
+            this.closeModal()
+        );
     }
 
     initEventListeners() {
         this.newTicketBtn.addEventListener('click', () => this.openModal());
-        this.closeBtn.addEventListener('click', () => this.closeModal());
+        
         window.addEventListener('click', (e) => {
             if (e.target === this.modal) this.closeModal();
         });
@@ -134,6 +199,11 @@ class TicketManager {
             if (e.key === 'Enter') {
                 this.loadTickets();
             }
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === this.modal) this.closeModal();
+            if (e.target === this.detailsModal) this.closeDetailsModal();
         });
 
     }
@@ -177,7 +247,8 @@ class TicketManager {
     closeModal() {
         this.modal.style.display = 'none';
         this.ticketForm.reset();
-        this.currentTicketId = null; // Reset editing state
+        this.currentTicketId = null;
+        document.getElementById('description-history').innerHTML = ''; // Reset editing state
     }
 
     // CSRF token handling
@@ -320,7 +391,19 @@ class TicketManager {
             document.getElementById('status').value = ticket.status;
             document.getElementById('assigned_agent').value = ticket.assigned_agent;
             document.getElementById('customer').value = ticket.customer;
-    
+
+            // Populate description history (assuming API returns description_history)
+            const historyContainer = document.getElementById('description-history');
+            historyContainer.innerHTML = (ticket.history || [])
+                .map(entry => `
+                    <div class="history-entry">
+                        <div class="history-description">${entry.description}</div>
+                        <div class="history-meta">
+                             ${this.formatDate(entry.timestamp)}
+                        </div>
+                    </div>
+                `).join('');
+                // Edited by ${entry.edited_by} •
             this.currentTicketId = ticketId;
             this.openModal();
         } catch (error) {

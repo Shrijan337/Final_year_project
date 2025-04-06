@@ -1,11 +1,22 @@
-from rest_framework import generics
+from rest_framework import generics #filters
 from django.db.models import Q
 from .models import Ticket
 from .serializers import TicketSerializer
+from .models import DescriptionHistory
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework_simplejwt.authentication import JWTAuthentication
+# from rest_framework.pagination import LimitOffsetPagination
 
 class TicketListCreate(generics.ListCreateAPIView):
+    # authentication_classes = [JWTAuthentication]
+    # permission_classes = [IsAuthenticated]
     queryset = Ticket.objects.all()
     serializer_class = TicketSerializer
+
+    # pagination_class = LimitOffsetPagination  # Add pagination
+    # filter_backends = [filters.OrderingFilter]  # Add ordering filte
+    ordering_fields = ['created_at', 'priority']
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -28,6 +39,29 @@ class TicketListCreate(generics.ListCreateAPIView):
             
         return queryset.order_by('-created_at')
 
+
 class TicketDetail(generics.RetrieveUpdateDestroyAPIView):
+    # authentication_classes = [JWTAuthentication]
+    # permission_classes = [IsAuthenticated]
     queryset = Ticket.objects.all()
     serializer_class = TicketSerializer
+
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        old_description = instance.description
+        
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        
+        new_description = serializer.validated_data.get('description', instance.description)
+        
+        if new_description != old_description:
+            DescriptionHistory.objects.create(
+                ticket=instance,
+                description=old_description,
+                edited_by=request.user if request.user.is_authenticated else None
+            )
+        
+        self.perform_update(serializer)
+        return Response(serializer.data)
+    

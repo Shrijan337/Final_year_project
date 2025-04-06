@@ -92,10 +92,6 @@
     color: #fdcb6e;
 }
 
-.status.resolved {
-    background-color: #55efc4;
-    color: #00b894;
-}
 
 .priority {
     padding: 5px 10px;
@@ -187,4 +183,48 @@
 
 .show {
     display: block;
+}
+
+.dashboard-error {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 15px 25px;
+    background: #d63031;
+    color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    z-index: 1000;
+    animation: slideIn 0.3s ease-out;
+  }
+  
+  @keyframes slideIn {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+
+
+/*For new button*/
+.ticket-actions {
+    margin-top: 20px;
+    text-align: right;
+}
+
+.view-all-btn {
+    padding: 10px 20px;
+    background-color: #6431ea;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+}
+
+.view-all-btn:hover {
+    background-color: #636e72;
+}
+
+.view-all-btn:active {
+    background-color: #2d3436;
 }

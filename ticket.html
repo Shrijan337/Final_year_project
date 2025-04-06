@@ -54,7 +54,6 @@
                         <option value="">All Status</option>
                         <option value="open">Open</option>
                         <option value="pending">Pending</option>
-                        <option value="resolved">Resolved</option>
                         <option value="closed">Closed</option>
                     </select>
                     <select id="priority-filter">
@@ -115,6 +114,10 @@
                     <input type="text" id="subject" name="subject" required>
                 </div>
                 <div class="form-group">
+                    <label>Description History</label>
+                    <div id="description-history" class="history-container"></div>
+                </div>
+                <div class="form-group">
                     <label for="description">Description</label>
                     <textarea id="description" name="description" required></textarea>
                 </div>
@@ -135,7 +138,6 @@
                     <select id="status" name="status" required>
                         <option value="open">Open</option>
                         <option value="pending">Pending</option>
-                        <option value="resolved">Resolved</option>
                         <option value="closed">Closed</option>
                     </select>
                 </div>

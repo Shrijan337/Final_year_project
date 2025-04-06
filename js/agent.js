@@ -24,7 +24,6 @@ class ChatManager {
       try {
           const response = await fetch(`http://localhost:8000/api/agents/?department=${department}`);
           const agents = await response.json();
-          console.log('response agents',response, agents);
           this.renderAgents(agents);
           this.bindAgentClicks();
       } catch (error) {
@@ -56,6 +55,7 @@ class ChatManager {
   bindAgentClicks() {
     document.querySelectorAll('.agent-card').forEach(card => {
         card.addEventListener('click', (e) => {
+            console.log('agent', card);
             document.querySelectorAll('.agent-card').forEach(c => 
                 c.classList.remove('active')
             );            
@@ -65,8 +65,8 @@ class ChatManager {
             const agentName = card.querySelector('.agent-name').textContent;
             const agentStatus = card.classList.contains('online') ? 'Online' : 
                               card.classList.contains('busy') ? 'Busy' : 'Away';
-            document.querySelector('.agent-name').textContent = agentName;
-            document.querySelector('.agent-status').textContent = agentStatus;
+            document.querySelector('#active-agent-name').textContent = agentName;
+            document.querySelector('#active-agent-status-text').textContent = agentStatus;
             
             this.startChat(card.dataset.agentId);
         });
@@ -107,6 +107,7 @@ class ChatManager {
 
       this.socket.onmessage = (event) => {
           const data = JSON.parse(event.data);
+          console.log('message data',data)
           this.appendMessage(data.message, data.sender);
       };
 
@@ -130,7 +131,7 @@ class ChatManager {
               sender: 'user'
           }));
 
-          this.appendMessage(message, 'user');
+        //   this.appendMessage(message, 'user');
           messageInput.value = '';
       }
   }

@@ -53,22 +53,14 @@
                     <div class="stat-card">
                         <h3>Open Tickets</h3>
                         <p class="stat-number">24</p>
-                        <span class="trend up">↑ 12%</span>
                     </div>
                     <div class="stat-card">
-                        <h3>Resolved Today</h3>
+                        <h3>Closed Tickets</h3>
                         <p class="stat-number">18</p>
-                        <span class="trend down">↓ 5%</span>
                     </div>
                     <div class="stat-card">
-                        <h3>Average Response</h3>
-                        <p class="stat-number">2.4h</p>
-                        <span class="trend up">↑ 8%</span>
-                    </div>
-                    <div class="stat-card">
-                        <h3>Customer Satisfaction</h3>
-                        <p class="stat-number">94%</p>
-                        <span class="trend up">↑ 3%</span>
+                        <h3>Pending Tickets</h3>
+                        <p class="stat-number">10</p>
                     </div>
                 </div>
                 <div class="dashboard-charts">
@@ -101,9 +93,12 @@
                 </div>
             </div>
         </div>
+        <!-- New Button -->
+        <div class="ticket-actions">
+            <button class="view-all-btn" onclick="window.location.href='ticket.html'">View All Tickets</button>
+        </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    
     <script src="js/dashboard.js"></script>
 </body>
 </main>
