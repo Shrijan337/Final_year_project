@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Helpdesk System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dashboard.css">
 </head>
@@ -52,15 +53,15 @@
                 <div class="stats-grid">
                     <div class="stat-card">
                         <h3>Open Tickets</h3>
-                        <p class="stat-number">24</p>
+                        <p class="stat-number" id="open-tickets-count">0</p>
                     </div>
                     <div class="stat-card">
                         <h3>Closed Tickets</h3>
-                        <p class="stat-number">18</p>
+                        <p class="stat-number" id="closed-tickets-count">0</p>
                     </div>
                     <div class="stat-card">
                         <h3>Pending Tickets</h3>
-                        <p class="stat-number">10</p>
+                        <p class="stat-number" id="pending-tickets-count">0</p>
                     </div>
                 </div>
                 <div class="dashboard-charts">
@@ -69,7 +70,7 @@
                         <canvas id="statusChart"></canvas>
                     </div>
                     <div class="chart-card">
-                        <h3>Response Time Trends</h3>
+                        <h3>Most Common Tickets</h3>
                         <canvas id="responseChart"></canvas>
                     </div>
                 </div>

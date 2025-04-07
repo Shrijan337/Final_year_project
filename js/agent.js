@@ -87,7 +87,7 @@ class ChatManager {
         noAgentsMsg.className = 'welcome-message';
         noAgentsMsg.textContent = 'No agents available in this department';
         document.getElementById('agents-list').prepend(
-            agents.length === 0 ? noAgentsMsg : null
+            // agents.length === 0 ? noAgentsMsg : null
         );
     } catch (error) {
         console.error('Error loading agents:', error);

@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.http import JsonResponse
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group
 from django.views.decorators.csrf import csrf_exempt
 import json
 from chat.models import Agent
@@ -10,8 +10,6 @@ def registration_page(request):
 
 @csrf_exempt
 def register_user(request):
-    # print('data',request.data)
-    print('body',request.body)
     if request.method == 'POST':
         try:
             data = json.loads(request.body)
@@ -32,13 +30,21 @@ def register_user(request):
                 email=email,
                 password=password1
             )
-            agents = Agent.objects.create(user=user, department=department)
-            #Dropdown in frontend
+            if department != 'user':
+                Agent.objects.create(user=user, department=department)
+                
             return JsonResponse({'message': 'Registration successful'}, status=201)
             
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=400)
     
     return JsonResponse({'error': 'Invalid request method'}, status=405)
+
+@csrf_exempt
+def check_agent(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Authentication required'}, status=401)
+    is_agent = Agent.objects.filter(user=request.user).exists()
+    return JsonResponse({'is_agent': is_agent})
 
 

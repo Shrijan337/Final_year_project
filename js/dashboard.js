@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', function() {
       console.error('Error decoding token:', error);
       window.location.href = 'login.html';
   }
+  fetchTicketStats();
 });
 
 // Add this to handle logout
@@ -57,6 +58,73 @@ document.getElementById('logoutLink').addEventListener('click', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
   fetchRecentTickets();
 });
+
+// New function to fetch ticket stats and update dashboard
+async function fetchTicketStats() {
+  const accessToken = localStorage.getItem('access_token');
+  if (!accessToken) return;
+
+  try {
+      const response = await fetch('http://localhost:8000/api/tickets/', {
+          headers: {
+              'Authorization': `Bearer ${accessToken}`,
+              'Content-Type': 'application/json'
+          }
+      });
+
+      if (response.status === 401) {
+          localStorage.clear();
+          window.location.href = 'login.html';
+          return;
+      }
+
+      const tickets = await response.json();
+
+      // Calculate counts based on status
+      const openCount = tickets.filter(t => t.status === 'open').length;
+      const pendingCount = tickets.filter(t => t.status === 'pending').length;
+      const closedCount = tickets.filter(t => t.status === 'closed' || t.status === 'resolved').length;
+
+      // Update the DOM with calculated counts
+      document.getElementById('open-tickets-count').textContent = openCount;
+      document.getElementById('pending-tickets-count').textContent = pendingCount;
+      document.getElementById('closed-tickets-count').textContent = closedCount;
+
+      renderStatusChart(openCount, pendingCount, closedCount);
+
+      // Render recent tickets (latest 5)
+      renderRecentTickets(tickets.slice(0, 5));
+  } catch (error) {
+      console.error('Error fetching ticket stats:', error);
+  }
+}
+
+// Function to render the pie chart
+function renderStatusChart(open, pending, closed) {
+  const ctx = document.getElementById('statusChart').getContext('2d');
+  new Chart(ctx, {
+      type: 'pie',
+      data: {
+          labels: ['Open', 'Pending', 'Closed'],
+          datasets: [{
+              data: [open, pending, closed],
+              backgroundColor: [
+                  '#ff6384', // Red for Open
+                  '#ffce56', // Yellow for Pending
+                  '#36a2eb'  // Blue for Closed
+              ]
+          }]
+      },
+      options: {
+          responsive: true,
+          plugins: {
+              legend: {
+                  position: 'top'
+              }
+          }
+      }
+  });
+}
 
 async function fetchRecentTickets() {
   const accessToken = localStorage.getItem('access_token');
