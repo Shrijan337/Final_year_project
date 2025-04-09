@@ -1,15 +1,13 @@
-# chat/views.py
 from django.http import JsonResponse
-from .models import Agent
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from .models import Agent, ChatMessage
+from .serializers import ChatMessageSerializer
 
-from rest_framework.viewsets import ModelViewSet
-from rest_framework.serializers import ModelSerializer
-
-from .serializers import AgentSerializer
-
+@api_view(['GET'])
 def agent_list(request):
     department = request.GET.get('department', 'all')
-    
     agents = Agent.objects.all()
     if department != 'all':
         agents = agents.filter(department=department)
@@ -17,14 +15,20 @@ def agent_list(request):
     data = [{
         'id': agent.id,
         'name': agent.user.get_full_name(),
-        'department': agent.get_department_display(),
+        'department': agent.department,
         'status': agent.status,
-        'avatar': agent.avatar
+        'avatar': agent.avatar.url if agent.avatar else '/media/agents/default-avatar.png'
     } for agent in agents]
     
     return JsonResponse(data, safe=False)
 
-
-class AgentViewSet(ModelViewSet):
-    queryset = Agent.objects.all()
-    serializer_class = AgentSerializer
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def chat_history(request):
+    agent_id = request.GET.get('agent_id')
+    if not agent_id:
+        return Response({'error': 'Agent ID is required'}, status=400)
+    
+    messages = ChatMessage.objects.filter(agent_id=agent_id, customer=request.user).order_by('timestamp')
+    serializer = ChatMessageSerializer(messages, many=True)
+    return Response(serializer.data)

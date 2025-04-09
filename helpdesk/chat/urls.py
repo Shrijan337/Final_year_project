@@ -1,12 +1,7 @@
 from django.urls import path
-from .views import AgentViewSet
-
-from rest_framework.routers import DefaultRouter
-
-router = DefaultRouter()
-
-router.register(r'agents', AgentViewSet, basename='agents')
-
+from . import views
 
 urlpatterns = [
-] + router.urls
+    path('api/agents/', views.agent_list, name='agent_list'),
+    path('api/chat_history/', views.chat_history, name='chat_history'),
+]

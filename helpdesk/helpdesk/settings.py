@@ -23,6 +23,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:5500",
     "http://127.0.0.1:5500",
     "http://127.0.0.1:5501",
+    "http://localhost:5501",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -49,6 +50,7 @@ INSTALLED_APPS = [
 
     'corsheaders',
     'rest_framework',
+    'rest_framework_simplejwt',
 ]
 
 ASGI_APPLICATION = 'helpdesk.asgi.application'
@@ -134,14 +136,9 @@ SIMPLE_JWT = {
 
 
 REST_FRAMEWORK = {
-    'DEFAULT_RENDERER_CLASSES': [
-        'rest_framework.renderers.JSONRenderer',
-    ],
-
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
-    )
-    
+    ),
 }
 
 # Internationalization

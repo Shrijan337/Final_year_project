@@ -1,16 +1,15 @@
-
-from .models import Agent
-from rest_framework.serializers import ModelSerializer
 from rest_framework import serializers
+from .models import ChatMessage
 
+class ChatMessageSerializer(serializers.ModelSerializer):
+    sender_type = serializers.SerializerMethodField()
+    text = serializers.CharField(source='message')
 
-class AgentSerializer(ModelSerializer):
-    department_display = serializers.CharField(source='get_department_display')
-    name = serializers.SerializerMethodField()
-    
     class Meta:
-        model = Agent
-        fields = ['id','name','department','department_display','user','avatar']
+        model = ChatMessage
+        fields = ['text', 'sender_type', 'timestamp']
 
-    def get_name(self, instance):
-        return f"{instance.user}"
+    def get_sender_type(self, obj):
+        if obj.sender == obj.agent.user:
+            return 'agent'
+        return 'user'
