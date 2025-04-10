@@ -11,6 +11,7 @@ class DescriptionHistorySerializer(serializers.ModelSerializer):
         fields = ['description', 'edited_by', 'timestamp']
 
 class TicketSerializer(serializers.ModelSerializer):
+    created_by = serializers.StringRelatedField()
     created = serializers.DateTimeField(source='created_at', read_only=True, format="%Y-%m-%dT%H:%M:%SZ")
     closed = serializers.DateTimeField(format="%Y-%m-%dT%H:%M:%SZ", required=False)
 
@@ -24,8 +25,8 @@ class TicketSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Ticket
-        fields = ['id', 'subject', 'description', 'customer', 'priority', 'status', 'assigned_agent', 'created', 'created_at', 'closed']
-        read_only_fields = ('created_at', 'closed')
+        fields = ['id', 'subject', 'description', 'customer', 'priority', 'status', 'assigned_agent', 'created', 'created_at', 'closed', 'created_by']
+        read_only_fields = ('created_at', 'closed', 'created_by')
     
     def create(self, validated_data):
         ticket = super().create(validated_data)

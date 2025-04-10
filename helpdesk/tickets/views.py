@@ -8,14 +8,14 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 class TicketListCreate(generics.ListCreateAPIView):
-    # authentication_classes = [JWTAuthentication]
-    # permission_classes = [IsAuthenticated]
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated]
     queryset = Ticket.objects.all()
     serializer_class = TicketSerializer
 
     # pagination_class = LimitOffsetPagination  # Add pagination
     # filter_backends = [filters.OrderingFilter]  # Add ordering filte
-    ordering_fields = ['created_at', 'priority']
+    ordering_fields = ['created_at', 'priority','created_by']
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -37,11 +37,14 @@ class TicketListCreate(generics.ListCreateAPIView):
             )
             
         return queryset.order_by('-created_at')
-
-
+    
+    def perform_create(self, serializer):
+        # Set created_by to the current authenticated user
+        serializer.save(created_by=self.request.user)
+    
 class TicketDetail(generics.RetrieveUpdateDestroyAPIView):
-    # authentication_classes = [JWTAuthentication]
-    # permission_classes = [IsAuthenticated]
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated]
     queryset = Ticket.objects.all()
     serializer_class = TicketSerializer
 
@@ -58,7 +61,7 @@ class TicketDetail(generics.RetrieveUpdateDestroyAPIView):
             DescriptionHistory.objects.create(
                 ticket=instance,
                 description=old_description,
-                edited_by=request.user if request.user.is_authenticated else None
+                edited_by=request.user
             )
         
         self.perform_update(serializer)

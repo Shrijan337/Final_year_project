@@ -210,10 +210,20 @@ class TicketManager {
 
      // Add these methods
      async showTicketDetails(ticketId) {
+        if (!await verifyToken()) return;
+
         try {
-            const response = await fetch(`http://localhost:8000/api/tickets/${ticketId}/`, {
-                credentials: 'include'
-            });
+        const accessToken = localStorage.getItem('access_token');
+        const response = await fetch(`http://localhost:8000/api/tickets/${ticketId}/`, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
             const ticket = await response.json();
             
             const detailsContent = document.getElementById('ticket-details-content');
@@ -224,9 +234,9 @@ class TicketManager {
                 <p><strong>Customer:</strong> ${ticket.customer}</p>
                 <p><strong>Status:</strong> <span class="status ${ticket.status}">${ticket.status}</span></p>
                 <p><strong>Priority:</strong> <span class="priority ${ticket.priority}">${ticket.priority}</span></p>
-                <p><strong>Created:</strong> ${this.formatDate(ticket.created)}</p>
+                <p><strong>Created:</strong> ${this.formatDate(ticket.created_at)}</p>
                 ${ticket.assigned_agent ? `<p><strong>Assigned Agent:</strong> ${ticket.assigned_agent}</p>` : ''}
-                ${ticket.closed ? `<p><strong>Closed:</strong> ${this.formatDate(ticket.closed)}</p>` : ''}
+                ${ticket.closed ? `<p><strong>Closed:</strong> ${this.formatDate(ticket.closed)}</p>` : '<p><strong>Closed:</strong> N/A</p>'}
             `;
             
             this.detailsModal.style.display = 'block';
@@ -276,20 +286,35 @@ class TicketManager {
             });
     
             const response = await fetch(`http://localhost:8000/api/tickets/?${params}`, {
-                credentials: 'include'
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                    'Content-Type': 'application/json'
+                }
             });
+    
+            if (response.status === 401) {
+                localStorage.clear();
+                window.location.href = 'login.html';
+                return;
+            }
             const tickets = await response.json();
-            
+    
+            // Ensure tickets is an array
+            if (!Array.isArray(tickets)) {
+                throw new Error('Invalid tickets data format');
+            }
+    
             // Split tickets into open and closed
             const openTickets = tickets.filter(t => t.status !== 'closed');
             const closedTickets = tickets.filter(t => t.status === 'closed');
-            
+    
             this.renderTickets(openTickets, this.ticketContainer);
             this.renderTickets(closedTickets, document.getElementById('closed-ticket-container'));
         } catch (error) {
             console.error('Error loading tickets:', error);
         }
     }
+    
 
     renderTickets(tickets, container) {
         container.innerHTML = tickets.map(ticket => `
@@ -299,7 +324,7 @@ class TicketManager {
                 <span>${ticket.customer}</span>
                 <span class="status ${ticket.status}">${ticket.status}</span>
                 <span class="priority ${ticket.priority}">${ticket.priority}</span>
-                <span>${this.formatDate(ticket.created)}</span>
+                <span>${this.formatDate(ticket.created_at)}</span>
                 <div class="ticket-actions">
                     <button class="edit-btn" data-id="${ticket.id}">✏️</button>
                     <button class="delete-btn" data-id="${ticket.id}">🗑️</button>
@@ -313,6 +338,9 @@ class TicketManager {
         const formData = new FormData(this.ticketForm);
         const ticketData = Object.fromEntries(formData);
     
+        // Add token verification
+        if (!await verifyToken()) return;
+    
         try {
             const url = this.currentTicketId 
                 ? `http://localhost:8000/api/tickets/${this.currentTicketId}/`
@@ -324,12 +352,13 @@ class TicketManager {
                 method: method,
                 headers: { 
                     'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`, // Add JWT
                     'X-CSRFToken': this.getCookie('csrftoken')
                 },
                 credentials: 'include',
                 body: JSON.stringify(ticketData)
             });
-    
+
             if (response.ok) {
                 this.closeModal();
                 this.loadTickets();
@@ -362,14 +391,21 @@ class TicketManager {
 
     async deleteTicket(ticketId) {
         if (confirm('Are you sure you want to delete this ticket?')) {
+            if (!await verifyToken()) return;
+    
             try {
-                await fetch(`http://localhost:8000/api/tickets/${ticketId}/`, {
+                const accessToken = localStorage.getItem('access_token');
+                const response = await fetch(`http://localhost:8000/api/tickets/${ticketId}/`, {
                     method: 'DELETE',
                     headers: {
+                        'Authorization': `Bearer ${accessToken}`,
                         'X-CSRFToken': this.getCookie('csrftoken')
-                    },
-                    credentials: 'include'
+                    }
                 });
+    
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
                 this.loadTickets();
             } catch (error) {
                 console.error('Error deleting ticket:', error);
@@ -378,10 +414,20 @@ class TicketManager {
     }
 
     async editTicket(ticketId) {
+        if (!await verifyToken()) return;
+
         try {
+            const accessToken = localStorage.getItem('access_token');
             const response = await fetch(`http://localhost:8000/api/tickets/${ticketId}/`, {
-                credentials: 'include'
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                }
             });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
             const ticket = await response.json();
             
             // Populate form fields
@@ -389,21 +435,22 @@ class TicketManager {
             document.getElementById('description').value = ticket.description;
             document.getElementById('priority').value = ticket.priority;
             document.getElementById('status').value = ticket.status;
-            document.getElementById('assigned_agent').value = ticket.assigned_agent;
+            // document.getElementById('assigned_agent').value = ticket.assigned_agent;
+            document.getElementById('assigned_agent').value = ticket.assigned_agent || '';
             document.getElementById('customer').value = ticket.customer;
 
             // Populate description history (assuming API returns description_history)
             const historyContainer = document.getElementById('description-history');
-            historyContainer.innerHTML = (ticket.history || [])
-                .map(entry => `
-                    <div class="history-entry">
-                        <div class="history-description">${entry.description}</div>
-                        <div class="history-meta">
-                             ${this.formatDate(entry.timestamp)}
+                historyContainer.innerHTML = (ticket.history || [])
+                    .map(entry => `
+                        <div class="history-entry">
+                            <div class="history-description">${entry.description}</div>
+                            <div class="history-meta">
+                                ${entry.edited_by ? `Edited by ${entry.edited_by} • ` : ''}
+                                ${this.formatDate(entry.timestamp)} <!-- Fix: Removed extra parenthesis -->
+                            </div>
                         </div>
-                    </div>
-                `).join('');
-                // Edited by ${entry.edited_by} •
+                    `).join('');
             this.currentTicketId = ticketId;
             this.openModal();
         } catch (error) {
