@@ -47,15 +47,15 @@ class ChatManager {
 
     renderAgents(agents) {
         const departmentMap = {
-            'technical': 'Technical Support',
-            'billing': 'Billing Support',
-            'general': 'General Support'
+            technical: 'Technical Support',
+            billing: 'Billing Support',
+            general: 'General Support'
         };
         const container = document.getElementById('agents-list');
         container.innerHTML = agents.map(agent => `
-            <div class="agent-card ${agent.status}" data-agent-id="${agent.id}">
+            <div class="agent-card status-${agent.status}" data-agent-id="${agent.id}">
                 <div class="agent-avatar">
-                    <img src="${agent.avatar || 'img/default-avatar.png'}" alt="${agent.name}">
+                    <img src="${agent.avatar || 'img/836.jpg'}" alt="${agent.name}">
                     <span class="status-indicator"></span>
                 </div>
                 <div class="agent-info">
@@ -75,9 +75,23 @@ class ChatManager {
                 const agentName = card.querySelector('.agent-name').textContent;
                 const agentStatus = card.classList.contains('online') ? 'Online' : 
                                   card.classList.contains('busy') ? 'Busy' : 'Away';
+                const agentAvatar = card.querySelector('.agent-avatar img').src;
+                const agentDepartment = card.querySelector('.agent-department').textContent;
+
+                document.querySelector('#active-agent-avatar').src = agentAvatar;
                 document.querySelector('#active-agent-name').textContent = agentName;
                 document.querySelector('#active-agent-status-text').textContent = agentStatus;
+                // document.querySelector('#agent-department').textContent = agentDepartment;
                 
+                const departmentElement = document.querySelector('#active-agent-department');
+                if (departmentElement) {
+                    departmentElement.textContent = agentDepartment;
+                }
+
+                // Clear previous messages to avoid appending issue
+                document.getElementById('agent-chat-messages').innerHTML = '';
+
+                // Start the chat
                 this.startChat(card.dataset.agentId);
             });
         });

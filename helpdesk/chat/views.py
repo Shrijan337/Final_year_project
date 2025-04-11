@@ -12,13 +12,23 @@ def agent_list(request):
     if department != 'all':
         agents = agents.filter(department=department)
     
-    data = [{
-        'id': agent.id,
-        'name': agent.user.get_full_name(),
-        'department': agent.department,
-        'status': agent.status,
-        'avatar': agent.avatar.url if agent.avatar else '/media/agents/default-avatar.png'
-    } for agent in agents]
+    data = []
+    for agent in agents:
+        # Handle avatar URL
+        if agent.avatar and agent.avatar.url:
+            avatar_url = request.build_absolute_uri(agent.avatar.url)
+        else:
+            # Use static file for default avatar
+            static_default = ('agents/836.jpg')
+            avatar_url = request.build_absolute_uri(static_default)
+        
+        data.append({
+            'id': agent.id,
+            'name': agent.user.get_full_name() or agent.user.username,
+            'department': agent.department,
+            'status': agent.status,
+            'avatar': avatar_url  # Absolute URL
+        })
     
     return JsonResponse(data, safe=False)
 

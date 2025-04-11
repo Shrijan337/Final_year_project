@@ -27,10 +27,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
         except Agent.DoesNotExist:
             await self.close()
             return
+        
+        self.customer = self.user if self.user != self.agent.user else None
 
         # Create the room group name based on agent and user IDs
-        self.room_group_name = f'chat_agent_{self.agent_id}_customer_{self.user.id}'
-
+        self.room_group_name = f'chat_{self.agent_id}_{self.user.id}'
         # Join the WebSocket group
         await self.channel_layer.group_add(
             self.room_group_name,
@@ -65,21 +66,20 @@ class ChatConsumer(AsyncWebsocketConsumer):
             return None  # Log or raise error if needed
 
     async def receive(self, text_data):
-        # Handle receiving data from WebSocket
         try:
             data = json.loads(text_data)
             message = data.get('message')
-
             if not message:
                 return  # Ignore empty messages
+            
+            # Determine if the sender is the agent or customer
+            sender_is_agent = (self.user == self.agent.user)
+            sender_type = 'agent' if sender_is_agent else 'user'
 
-            # Save the message asynchronously
+            # Save the message with correct parameters
             await self.save_message(self.agent_id, self.user.id, self.user.id, message)
 
-            # Determine the sender type (agent or user)
-            sender_type = 'agent' if self.agent.user_id == self.user.id else 'user'
-
-            # Send the message to the group
+            # Send the message to the room group
             await self.channel_layer.group_send(
                 self.room_group_name,
                 {
@@ -89,9 +89,20 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     'sender_type': sender_type,
                 }
             )
+
+            # Notify the agent's group
+            await self.channel_layer.group_send(
+                f'agent_{self.agent_id}',
+                {
+                    'type': 'chat_message',
+                    'message': message,
+                    'customer_id': self.user.id,
+                    'sender': self.user.username,
+                    'sender_type': sender_type,
+                }
+            )
         except Exception as e:
             print("Error in receive:", e)
-            # Optionally, you can send an error message back to the WebSocket client
 
     async def chat_message(self, event):
         # Send a chat message to WebSocket
