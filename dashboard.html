@@ -30,12 +30,13 @@
          <main class="main-content">
             <!-- Header -->
             <header class="header">
-                <div class="search-bar">
-                    <input type="text" placeholder="Search tickets...">
-                    <button class="search-btn">🔍</button>
+                <div class="page-title">
+                    <h2>Dashboard Overview</h2>
+                    <p class="greeting">Welcome back, <span id="username-display">User</span>!</p>
                 </div>
+                
+                <!-- Profile section -->
                 <div class="user-profile">
-                    <span class="notifications">🔔</span>
                     <div class="profile">
                         <img src="img/836.jpg" alt="Profile" class="profile-img">
                         <span class="profile-name" id="profileDropdown">First user</span>
@@ -70,7 +71,7 @@
                         <canvas id="statusChart"></canvas>
                     </div>
                     <div class="chart-card">
-                        <h3>Most Common Tickets</h3>
+                        <h3>Ticket Graph</h3>
                         <canvas id="responseChart"></canvas>
                     </div>
                 </div>

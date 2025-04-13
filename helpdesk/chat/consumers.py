@@ -28,10 +28,16 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.close()
             return
         
-        self.customer = self.user if self.user != self.agent.user else None
+        self.is_agent = (self.user == self.agent.user)
+        self.customer_id = None
 
-        # Create the room group name based on agent and user IDs
-        self.room_group_name = f'chat_{self.agent_id}_{self.user.id}'
+            # Assign groups
+        if self.is_agent:
+            # Agent joins their own group to receive all messages
+            self.room_group_name = f'agent_{self.agent_id}'
+        else:
+            # Customer joins a unique group for their chat
+            self.room_group_name = f'chat_{self.agent_id}_{self.user.id}'
         # Join the WebSocket group
         await self.channel_layer.group_add(
             self.room_group_name,
@@ -70,25 +76,41 @@ class ChatConsumer(AsyncWebsocketConsumer):
             data = json.loads(text_data)
             message = data.get('message')
             if not message:
-                return  # Ignore empty messages
-            
-            # Determine if the sender is the agent or customer
-            sender_is_agent = (self.user == self.agent.user)
-            sender_type = 'agent' if sender_is_agent else 'user'
+                return
 
-            # Save the message with correct parameters
-            await self.save_message(self.agent_id, self.user.id, self.user.id, message)
+            sender_is_agent = self.is_agent
+            self.customer_id = data.get('customer_id') if sender_is_agent else self.user.id
 
-            # Send the message to the room group
+            if sender_is_agent and not self.customer_id:
+                print("Error: Agent message missing customer_id")
+                return
+
+            await self.save_message(
+                self.agent_id,
+                self.customer_id,
+                self.user.id,
+                message
+            )
+
+            target_group = (
+                f'chat_{self.agent_id}_{self.customer_id}' 
+                if sender_is_agent 
+                else f'agent_{self.agent_id}'
+            )
+
             await self.channel_layer.group_send(
-                self.room_group_name,
+                target_group,
                 {
                     'type': 'chat_message',
                     'message': message,
                     'sender': self.user.username,
-                    'sender_type': sender_type,
+                    'sender_type': 'agent' if sender_is_agent else 'user',
                 }
             )
+
+        except Exception as e:
+            print("Error in receive:", e)
+
 
             # Notify the agent's group
             await self.channel_layer.group_send(

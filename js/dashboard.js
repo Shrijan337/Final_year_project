@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const payload = JSON.parse(atob(accessToken.split('.')[1]));
       const username = payload.username;
       profileName.textContent = username;
+      document.getElementById('username-display').textContent = username;
   } catch (error) {
       console.error('Error decoding token:', error);
       window.location.href = 'login.html';
@@ -91,6 +92,7 @@ async function fetchTicketStats() {
       document.getElementById('closed-tickets-count').textContent = closedCount;
 
       renderStatusChart(openCount, pendingCount, closedCount);
+      renderBarChart(openCount, pendingCount, closedCount);
 
       // Render recent tickets (latest 5)
       renderRecentTickets(tickets.slice(0, 5));
@@ -125,6 +127,55 @@ function renderStatusChart(open, pending, closed) {
       }
   });
 }
+
+// Function to render the bar chart
+function renderBarChart(open, pending, closed) {
+    const ctx = document.getElementById('responseChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Open', 'Pending', 'Closed'],
+            datasets: [{
+                label: 'Ticket Count',
+                data: [open, pending, closed],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.7)',  // Red
+                    'rgba(255, 206, 86, 0.7)',   // Yellow
+                    'rgba(75, 192, 192, 0.7)'    // Green
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(75, 192, 192, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Number of Tickets'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Ticket Status'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+  }
 
 async function fetchRecentTickets() {
   const accessToken = localStorage.getItem('access_token');
