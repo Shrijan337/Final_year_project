@@ -149,6 +149,9 @@ class TicketManager {
         this.detailsModal = document.getElementById('ticket-details-modal');
         this.detailsCloseBtn = this.detailsModal.querySelector('.close');
         this.searchBtn = document.querySelector('.search-btn');
+        this.modalTitle = this.modal.querySelector('h2');
+        this.statusSelect = document.getElementById('status');
+        this.originalStatusHTML = this.statusSelect.innerHTML;
         
         this.currentTicketId = null;
         this.initEventListeners();
@@ -182,11 +185,17 @@ class TicketManager {
         });
 
         this.ticketContainer.addEventListener('click', (e) => {
-            if (e.target.closest('.ticket-row')) {
-                this.showTicketDetails(e.target.closest('.ticket-row').dataset.ticketId);
+            // Handle edit/delete buttons first
+            if (e.target.closest('.edit-btn, .delete-btn')) {
+                if (e.target.classList.contains('delete-btn')) {
+                    this.deleteTicket(e.target.dataset.id);
+                } else if (e.target.classList.contains('edit-btn')) {
+                    this.editTicket(e.target.dataset.id);
+                }
+                return; // Exit early to prevent details modal
             }
-        });
-        document.getElementById('closed-ticket-container').addEventListener('click', (e) => {
+        
+            // Handle ticket row click
             if (e.target.closest('.ticket-row')) {
                 this.showTicketDetails(e.target.closest('.ticket-row').dataset.ticketId);
             }
@@ -252,12 +261,34 @@ class TicketManager {
     // Modal handling methods
     openModal() {
         this.modal.style.display = 'block';
+        this.statusSelect.innerHTML = '';
+
+        if (this.currentTicketId) {
+            this.modalTitle.textContent = 'Edit Ticket'; // Edit mode
+        } else {
+            this.modalTitle.textContent = 'Create New Ticket'; // Create mode
+        }
+
+        if (!this.currentTicketId) { // New ticket
+            const option = document.createElement('option');
+            option.value = 'open';
+            option.textContent = 'Open';
+            this.statusSelect.appendChild(option);
+        } else { // Editing
+            ['pending', 'closed'].forEach(value => {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = value.charAt(0).toUpperCase() + value.slice(1);
+                this.statusSelect.appendChild(option);
+            });
+        }
     }
 
     closeModal() {
         this.modal.style.display = 'none';
         this.ticketForm.reset();
         this.currentTicketId = null;
+        this.statusSelect.innerHTML = this.originalStatusHTML;
         document.getElementById('description-history').innerHTML = ''; // Reset editing state
     }
 
@@ -438,6 +469,13 @@ class TicketManager {
             // document.getElementById('assigned_agent').value = ticket.assigned_agent;
             document.getElementById('assigned_agent').value = ticket.assigned_agent || '';
             document.getElementById('customer').value = ticket.customer;
+
+            // Check if current status is valid in the new options
+            const statusSelect = document.getElementById('status');
+            const availableStatuses = Array.from(statusSelect.options).map(opt => opt.value);
+            if (!availableStatuses.includes(ticket.status)) {
+                statusSelect.value = availableStatuses[0] || ''; // Set to first available option
+            }
 
             // Populate description history (assuming API returns description_history)
             const historyContainer = document.getElementById('description-history');
