@@ -46,23 +46,42 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
         // Store tokens
         localStorage.setItem('access_token', data.access);
         localStorage.setItem('refresh_token', data.refresh);
+        
 
-        // Verify token by accessing a protected route
-        const ticketsUrl = 'http://localhost:8000/api/tickets/';
-
-        const ticketResponse = await fetch(ticketsUrl, {
+        const roleCheck = await fetch('http://localhost:8000/api/check_agent/', {
             headers: {
                 'Authorization': `Bearer ${data.access}`,
                 'Content-Type': 'application/json'
             }
         });
 
-        if (!ticketResponse.ok) {
-            throw new Error('Token verification failed');
+        if (!roleCheck.ok) throw new Error('Role verification failed');
+        
+        const { is_agent, is_admin } = await roleCheck.json();
+
+        if (is_agent || is_admin) {
+            window.location.href = 'dashboard.html';
+        } else {
+            window.location.href = 'ticket.html';
         }
 
-        // Redirect to dashboard if everything is fine
-        window.location.href = 'dashboard.html';
+
+        // Verify token by accessing a protected route
+        // const ticketsUrl = 'http://localhost:8000/api/tickets/';
+
+        // const ticketResponse = await fetch(ticketsUrl, {
+        //     headers: {
+        //         'Authorization': `Bearer ${data.access}`,
+        //         'Content-Type': 'application/json'
+        //     }
+        // });
+
+        // if (!ticketResponse.ok) {
+        //     throw new Error('Token verification failed');
+        // }
+
+        // // Redirect to dashboard if everything is fine
+        // window.location.href = 'dashboard.html';
 
     } catch (error) {
         errorMessage.textContent = error.message || 'Invalid username or password';
