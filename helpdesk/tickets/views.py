@@ -1,4 +1,4 @@
-from rest_framework import generics #filters
+from rest_framework import generics
 from django.db.models import Q
 from .models import Ticket
 from .serializers import TicketSerializer
@@ -10,15 +10,21 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 class TicketListCreate(generics.ListCreateAPIView):
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
-    queryset = Ticket.objects.all()
     serializer_class = TicketSerializer
-
-    # pagination_class = LimitOffsetPagination  # Add pagination
-    # filter_backends = [filters.OrderingFilter]  # Add ordering filte
-    ordering_fields = ['created_at', 'priority','created_by']
+    ordering_fields = ['created_at', 'priority', 'created_by']
 
     def get_queryset(self):
-        queryset = super().get_queryset()
+        user = self.request.user
+        
+        # Check if user is admin (assuming admin users have is_staff=True)
+        if user.is_staff:
+            # Admins can see all tickets
+            queryset = Ticket.objects.all()
+        else:
+            # Regular users and agents can only see their tickets
+            queryset = Ticket.objects.filter(created_by=user)
+        
+        # Apply filters
         status = self.request.query_params.get('status')
         priority = self.request.query_params.get('priority')
         search = self.request.query_params.get('search')
@@ -45,8 +51,18 @@ class TicketListCreate(generics.ListCreateAPIView):
 class TicketDetail(generics.RetrieveUpdateDestroyAPIView):
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
-    queryset = Ticket.objects.all()
     serializer_class = TicketSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        
+        # Check if user is admin
+        if user.is_staff:
+            # Admins can access all tickets
+            return Ticket.objects.all()
+        else:
+            # Regular users and agents can only access their tickets
+            return Ticket.objects.filter(created_by=user)
 
     def update(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -66,4 +82,3 @@ class TicketDetail(generics.RetrieveUpdateDestroyAPIView):
         
         self.perform_update(serializer)
         return Response(serializer.data)
-    

@@ -39,7 +39,17 @@ document.addEventListener('DOMContentLoaded', function() {
         // Decode JWT token
         const payload = JSON.parse(atob(accessToken.split('.')[1]));
         const username = payload.username;
+        // Store user role information (assuming it's in the token)
+        const isAdmin = payload.is_staff || false;
+        localStorage.setItem('user_is_admin', isAdmin);
+        
         profileName.textContent = username;
+        
+        // Update UI based on role
+        if (isAdmin) {
+            document.querySelector('.main-content').classList.add('admin-view');
+            // Can add admin-specific UI elements here
+        }
     } catch (error) {
         console.error('Error decoding token:', error);
         window.location.href = 'login.html';
@@ -51,6 +61,7 @@ document.getElementById('logoutLink').addEventListener('click', function(e) {
     e.preventDefault();
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
+    localStorage.removeItem('user_is_admin');
     window.location.href = 'login.html';
 });
 
@@ -72,69 +83,9 @@ window.onclick = function(e) {
         }
     }
 }
-// Logout functionality (optional - can handle with Django)
-document.getElementById('logoutLink').addEventListener('click', function(e) {
-    e.preventDefault();
-    // Add any logout API calls here if using Django authentication
-    window.location.href = 'login.html';
-});
 
 let allTickets = [];
 let currentTickets = [];
-
-async function verifyToken() {
-    if (!localStorage.getItem('refresh_token')) {
-        window.location.href = 'login.html';
-        return false;
-    }
-
-    try {
-        // Refresh expired tokens
-        const refreshRes = await fetch('http://localhost:8000/api/token/refresh/', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ refresh: localStorage.getItem('refresh_token') })
-        });
-        
-        if (!refreshRes.ok) throw new Error('Refresh failed');
-        
-        const { access } = await refreshRes.json();
-        localStorage.setItem('access_token', access);
-        return true;
-    } catch (error) {
-        localStorage.clear();
-        window.location.href = 'login.html';
-        return false;
-    }
-}
-
-// Modified fetch and display function
-async function fetchAndDisplayTickets() {
-    if (!await verifyToken()) return;
-    
-    try {
-        const response = await fetch('http://localhost:8000/api/tickets/', {
-            headers: {
-                'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-                'Content-Type': 'application/json'
-            }
-        });
-        
-        if (response.status === 401) {
-            localStorage.clear();
-            window.location.href = 'login.html';
-            return;
-        }
-        
-        allTickets = await response.json();
-        allTickets.sort((a, b) => new Date(b.created) - new Date(a.created));
-        currentTickets = [...allTickets];
-        renderTickets();
-    } catch (error) {
-        console.error('Error fetching tickets:', error);
-    }
-}
-
 
 class TicketManager {
     constructor() {
@@ -152,6 +103,7 @@ class TicketManager {
         this.modalTitle = this.modal.querySelector('h2');
         this.statusSelect = document.getElementById('status');
         this.originalStatusHTML = this.statusSelect.innerHTML;
+        this.isAdmin = localStorage.getItem('user_is_admin') === 'true';
         
         this.currentTicketId = null;
         this.initEventListeners();
@@ -164,6 +116,14 @@ class TicketManager {
         this.closeBtn.addEventListener('click', () => 
             this.closeModal()
         );
+        
+        // Add role indicator if admin
+        if (this.isAdmin) {
+            const roleIndicator = document.createElement('div');
+            roleIndicator.className = 'role-indicator';
+            roleIndicator.textContent = 'Admin View';
+            document.querySelector('.header').appendChild(roleIndicator);
+        }
     }
 
     initEventListeners() {
@@ -214,25 +174,28 @@ class TicketManager {
             if (e.target === this.modal) this.closeModal();
             if (e.target === this.detailsModal) this.closeDetailsModal();
         });
-
     }
 
-     // Add these methods
      async showTicketDetails(ticketId) {
         if (!await verifyToken()) return;
 
         try {
-        const accessToken = localStorage.getItem('access_token');
-        const response = await fetch(`http://localhost:8000/api/tickets/${ticketId}/`, {
-            headers: {
-                'Authorization': `Bearer ${accessToken}`,
-                'Content-Type': 'application/json'
-            }
-        });
+            const accessToken = localStorage.getItem('access_token');
+            const response = await fetch(`http://localhost:8000/api/tickets/${ticketId}/`, {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                }
+            });
 
-        if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-        }
+            if (!response.ok) {
+                if (response.status === 403) {
+                    this.showPopup('You do not have permission to view this ticket');
+                    return;
+                }
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            
             const ticket = await response.json();
             
             const detailsContent = document.getElementById('ticket-details-content');
@@ -345,7 +308,6 @@ class TicketManager {
             console.error('Error loading tickets:', error);
         }
     }
-    
 
     renderTickets(tickets, container) {
         container.innerHTML = tickets.map(ticket => `
@@ -383,7 +345,7 @@ class TicketManager {
                 method: method,
                 headers: { 
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`, // Add JWT
+                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
                     'X-CSRFToken': this.getCookie('csrftoken')
                 },
                 credentials: 'include',
@@ -396,6 +358,8 @@ class TicketManager {
                 if (method === 'POST') {
                     this.showPopup('Ticket created successfully! 🎉');
                 }
+            } else if (response.status === 403) {
+                this.showPopup('You do not have permission to perform this action');
             }
         } catch (error) {
             console.error('Error submitting ticket:', error);
@@ -435,6 +399,10 @@ class TicketManager {
                 });
     
                 if (!response.ok) {
+                    if (response.status === 403) {
+                        this.showPopup('You do not have permission to delete this ticket');
+                        return;
+                    }
                     throw new Error(`HTTP error! Status: ${response.status}`);
                 }
                 this.loadTickets();
@@ -456,9 +424,14 @@ class TicketManager {
                 }
             });
 
-        if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-        }
+            if (!response.ok) {
+                if (response.status === 403) {
+                    this.showPopup('You do not have permission to edit this ticket');
+                    return;
+                }
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            
             const ticket = await response.json();
             
             // Populate form fields
@@ -466,7 +439,6 @@ class TicketManager {
             document.getElementById('description').value = ticket.description;
             document.getElementById('priority').value = ticket.priority;
             document.getElementById('status').value = ticket.status;
-            // document.getElementById('assigned_agent').value = ticket.assigned_agent;
             document.getElementById('assigned_agent').value = ticket.assigned_agent || '';
             document.getElementById('customer').value = ticket.customer;
 
@@ -485,7 +457,7 @@ class TicketManager {
                             <div class="history-description">${entry.description}</div>
                             <div class="history-meta">
                                 ${entry.edited_by ? `Edited by ${entry.edited_by} • ` : ''}
-                                ${this.formatDate(entry.timestamp)} <!-- Fix: Removed extra parenthesis -->
+                                ${this.formatDate(entry.timestamp)}
                             </div>
                         </div>
                     `).join('');
@@ -495,6 +467,7 @@ class TicketManager {
             console.error('Error editing ticket:', error);
         }
     }
+    
     // Add date formatting method
     formatDate(dateString) {
         if (!dateString) return 'N/A';
