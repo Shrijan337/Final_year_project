@@ -202,3 +202,156 @@
     background: #e3f2fd;
     margin-right: auto;
 }
+
+
+.message.system {
+    background-color: #f0f0f0;
+    color: #555;
+    text-align: center;
+    font-style: italic;
+    padding: 5px 10px;
+    margin: 10px auto;
+    border-radius: 15px;
+    max-width: 80%;
+}
+
+.connecting-message {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+    font-style: italic;
+}
+
+.welcome-message {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+    font-style: italic;
+}
+
+.message.user {
+    background-color: #dcf8c6;
+    align-self: flex-end;
+    margin-left: auto;
+    border-radius: 15px 15px 0 15px;
+    padding: 10px 15px;
+    margin: 5px 10px 5px auto;
+    max-width: 70%;
+}
+
+.message.agent {
+    background-color: #ffffff;
+    align-self: flex-start;
+    margin-right: auto;
+    border-radius: 15px 15px 15px 0;
+    padding: 10px 15px;
+    margin: 5px auto 5px 10px;
+    max-width: 70%;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    height: calc(100% - 130px);
+    padding: 10px;
+    background-color: #e5ddd5;
+}
+
+/* Add these styles to your agent.css file */
+
+.unread-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background-color: #ff3b30;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.agent-card {
+    position: relative; /* Required for badge positioning */
+    transition: all 0.3s ease;
+}
+
+.agent-card.has-notification {
+    background-color: rgba(255, 236, 209, 0.5);
+    border-left: 3px solid #ff9500;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 149, 0, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(255, 149, 0, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 149, 0, 0);
+    }
+}
+
+.message-preview {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* Ensure agent cards display properly */
+.agents-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    max-height: calc(100vh - 200px);
+    padding: 10px;
+}
+
+.agent-card {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.agent-card:hover {
+    background-color: #f9f9f9;
+    transform: translateY(-2px);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+.agent-card.active {
+    background-color: #e6f7ff;
+    border-left: 3px solid #1890ff;
+}
+
+.agent-avatar {
+    position: relative;
+    margin-right: 12px;
+}
+
+.agent-avatar img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+}
