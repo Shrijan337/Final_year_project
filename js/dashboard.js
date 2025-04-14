@@ -1,5 +1,14 @@
 //For name changing
 document.addEventListener('DOMContentLoaded', function() {
+    const isAgent = localStorage.getItem('is_agent') === 'true';
+    const isAdmin = localStorage.getItem('is_admin') === 'true';
+    
+    // If not agent or admin, redirect to ticket page
+    if (!isAgent && !isAdmin) {
+      window.location.href = 'ticket.html';
+      return;
+    }
+
   const profileName = document.getElementById('profileDropdown');
   const accessToken = localStorage.getItem('access_token');
 
@@ -26,7 +35,10 @@ document.getElementById('logoutLink').addEventListener('click', function(e) {
   e.preventDefault();
   localStorage.removeItem('access_token');
   localStorage.removeItem('refresh_token');
+  localStorage.removeItem('is_agent');
+  localStorage.removeItem('is_admin');
   window.location.href = 'login.html';
+//   window.location.href = 'login.html';
 });
 //to here
 
@@ -52,6 +64,10 @@ window.onclick = function(e) {
 // Logout functionality (optional - can handle with Django)
 document.getElementById('logoutLink').addEventListener('click', function(e) {
   e.preventDefault();
+  localStorage.removeItem('access_token');
+  localStorage.removeItem('refresh_token');
+  localStorage.removeItem('is_agent');
+  localStorage.removeItem('is_admin');
   // Add any logout API calls here if using Django authentication
   window.location.href = 'login.html';
 });
