@@ -90,7 +90,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 sender=sender,
                 message=message
             )
-        except (Agent.DoesNotExist, User.DoesNotExist):
+        except (Agent.DoesNotExist, User.DoesNotExist) as e:
+            print(f"Error saving message: {e}")
             return None
             
     @database_sync_to_async
@@ -104,6 +105,18 @@ class ChatConsumer(AsyncWebsocketConsumer):
             }
         except Agent.DoesNotExist:
             return None
+            
+    @database_sync_to_async
+    def get_user_info(self, user_id):
+        try:
+            user = User.objects.get(id=user_id)
+            return {
+                'id': user.id,
+                'username': user.username,
+                'name': user.get_full_name() or user.username
+            }
+        except User.DoesNotExist:
+            return None
 
     async def receive(self, text_data):
         try:
@@ -111,24 +124,45 @@ class ChatConsumer(AsyncWebsocketConsumer):
             message = data.get('message')
             if not message:
                 return
-
+                
+            # Determine if this message is from an agent or a user
             sender_type = 'agent' if self.is_agent else 'user'
-            customer_id = self.user.id if not self.is_agent else data.get('customer_id')
             
-            if not customer_id:
+            # If this is an agent sending to a specific customer
+            customer_id = None
+            if self.is_agent and data.get('customer_id'):
+                customer_id = data.get('customer_id')
+                # Create a specific chat group for this agent-customer pair
+                customer_group = f'chat_{self.agent_id}_{customer_id}'
+            else:
+                # If this is a user sending to an agent or agent without specified customer
                 customer_id = self.user.id
+                customer_group = self.user_group
             
             # Save the message
-            await self.save_message(
+            saved_message = await self.save_message(
                 self.agent_id,
                 customer_id,
                 self.user.id,
                 message
             )
-
-            # Send to the appropriate group
-            target_group = self.user_group if self.is_agent else self.agent_group
             
+            if not saved_message:
+                print("Failed to save message")
+                return
+                
+            # Determine the target group for the message
+            if self.is_agent:
+                # Agent is sending to a specific customer
+                target_group = customer_group
+            else:
+                # User is sending to agent
+                target_group = self.agent_group
+            
+            # Also send to the sender's group so they see their own message
+            sender_group = self.agent_group if self.is_agent else self.user_group
+            
+            # Send message to target group
             await self.channel_layer.group_send(
                 target_group,
                 {
@@ -139,8 +173,38 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 }
             )
             
-            # If message is from a user, send notification to all agents
-            if not self.is_agent:
+            # If sender is not the target, send to sender's group too
+            if target_group != sender_group:
+                await self.channel_layer.group_send(
+                    sender_group,
+                    {
+                        'type': 'chat_message',
+                        'message': message,
+                        'sender': self.user.username,
+                        'sender_type': sender_type,
+                    }
+                )
+            
+            # If message is from an agent to a user, send notification to that user
+            if self.is_agent and customer_id:
+                # Get user info
+                user_info = await self.get_user_info(customer_id)
+                if user_info:
+                    # Send notification to agent group (for other agents)
+                    await self.channel_layer.group_send(
+                        'agent_notifications',
+                        {
+                            'type': 'new_message_notification',
+                            'user_id': customer_id,
+                            'username': user_info['username'],
+                            'agent_id': self.agent_id,
+                            'agent_name': self.user.get_full_name() or self.user.username,
+                            'message_preview': message[:30] + ('...' if len(message) > 30 else '')
+                        }
+                    )
+            
+            # If message is from a user to an agent, send notification to agents
+            elif not self.is_agent:
                 # Get agent info
                 agent_info = await self.get_agent_info(self.agent_id)
                 if agent_info:
@@ -157,7 +221,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     )
 
         except Exception as e:
-            print("Error in receive:", e)
+            print(f"Error in receive: {e}")
 
     async def chat_message(self, event):
         # Send a chat message to WebSocket

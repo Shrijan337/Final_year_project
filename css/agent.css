@@ -355,3 +355,117 @@
     border-radius: 50%;
     object-fit: cover;
 }
+
+/* Add this to your existing agent.css file */
+
+.user-chats-section {
+    margin-bottom: 20px;
+    padding: 10px;
+    background-color: #f7f9fc;
+    border-radius: 8px;
+}
+
+.section-title {
+    color: #4a5568;
+    font-size: 16px;
+    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.user-chat-card {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background-color: white;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.user-chat-card:hover {
+    background-color: #edf2f7;
+}
+
+.user-chat-card.active {
+    background-color: #ebf4ff;
+    border-left: 3px solid #4299e1;
+}
+
+.user-chat-card.has-notification {
+    background-color: #ebf8ff;
+    border-left: 3px solid #63b3ed;
+}
+
+.user-avatar {
+    position: relative;
+    margin-right: 12px;
+}
+
+.user-avatar img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.user-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 2px 0;
+    color: #2d3748;
+}
+
+.message-preview {
+    font-size: 13px;
+    color: #718096;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+}
+
+.unread-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    background-color: #4299e1;
+    color: white;
+    border-radius: 10px;
+    font-size: 12px;
+    padding: 0 6px;
+    font-weight: 600;
+}
+
+/* Status indicator styles */
+.status-indicator {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+.status-indicator.online {
+    background-color: #48bb78;
+}
+
+.status-indicator.busy {
+    background-color: #ed8936;
+}
+
+.status-indicator.away {
+    background-color: #e53e3e;
+}
